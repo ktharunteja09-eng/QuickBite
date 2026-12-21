@@ -1,3 +1,4 @@
+
 """Amazon SNS order lifecycle event publisher.
 
 Uses lazy regional SNS client from extensions (default IAM credentials only).

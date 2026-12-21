@@ -123,6 +123,12 @@ class Config:
     DEFAULT_DELIVERY_FEE: str = os.getenv("DEFAULT_DELIVERY_FEE", "40")
     ORDER_IDEMPOTENCY_TTL_SECONDS: int = int(os.getenv("ORDER_IDEMPOTENCY_TTL_SECONDS", "600"))
 
+    # Ephemeral Live Rider GPS (Redis only — never written to DynamoDB)
+    RIDER_LOCATION_TTL_SECONDS: int = int(os.getenv("RIDER_LOCATION_TTL_SECONDS", "300"))
+    RIDER_LOCATION_MIN_INTERVAL_SECONDS: int = int(
+        os.getenv("RIDER_LOCATION_MIN_INTERVAL_SECONDS", "1")
+    )
+
     # SSM & CloudWatch
     SSM_PARAMETER_PREFIX: str = str(_DERIVED["SSM_PARAMETER_PREFIX"])
     CLOUDWATCH_LOG_GROUP: str = str(_DERIVED["CLOUDWATCH_LOG_GROUP"])

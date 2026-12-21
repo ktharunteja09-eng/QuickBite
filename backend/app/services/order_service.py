@@ -23,11 +23,13 @@ from app.exceptions import (
 )
 from app.extensions import get_redis
 from app.repositories.base import from_decimal
+from app.repositories.location_repository import location_repository
 from app.repositories.notification_repository import notification_repository
 from app.repositories.order_repository import order_repository
 from app.repositories.restaurant_repository import restaurant_repository
 from app.repositories.user_repository import user_repository
 from app.schemas.orders import ORDER_STATUSES, CreateOrderRequest
+from app.sockets.emitter import emit_order_created, emit_order_transition
 
 _IDEMPOTENCY_PREFIX = "idem:order:"
 
@@ -230,6 +232,7 @@ def create_order(
             current_app.logger.warning("Redis idempotency set failed: %s", type(exc).__name__)
 
     _publish_lifecycle_event(order=created, previous_status=None, timestamp=now_iso)
+    emit_order_created(created)
     return {"order": created}
 
 
@@ -238,6 +241,9 @@ def get_order_detail(order_id: str, actor_id: str, actor_role: str) -> dict[str,
     if order is None:
         raise NotFoundError("Order not found.")
     _assert_can_view_order(order, actor_id, actor_role)
+    live_location = location_repository.get_location(order_id)
+    if live_location is not None:
+        order = {**order, "rider_location": live_location}
     return {"order": order}
 
 
@@ -359,4 +365,11 @@ def transition_order_status(
     )
 
     _publish_lifecycle_event(order=updated, previous_status=current_status, timestamp=now_iso)
+    emit_order_transition(
+        updated,
+        previous_status=current_status,
+        pii_stripped_summary=(
+            _strip_customer_pii(updated) if target_status == "READY_FOR_PICKUP" else None
+        ),
+    )
     return {"order": updated}

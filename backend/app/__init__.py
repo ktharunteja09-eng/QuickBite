@@ -18,6 +18,7 @@ from app.config import Config, get_config
 from app.exceptions import AppError
 from app.extensions import init_aws_clients, init_redis, limiter, socketio
 from app.routes.auth import auth_bp
+from app.routes.delivery import delivery_bp
 from app.routes.health import health_bp
 from app.routes.orders import orders_bp
 from app.routes.restaurants import restaurants_bp
@@ -89,6 +90,8 @@ def _validate_runtime_config(app: Flask) -> None:
             raise RuntimeError(
                 "JWT_SECRET_KEY is required in production (set env var or SSM_JWT_SECRET_PARAM)."
             )
+        if "*" in app.config.get("CORS_ORIGINS", []):
+            raise RuntimeError("Wildcard '*' CORS origin is forbidden in production.")
 
 
 def _register_request_hooks(app: Flask) -> None:
@@ -186,6 +189,8 @@ def create_app(config_object: type[Config] | str | None = None) -> Flask:
         message_queue=message_queue,
         cors_allowed_origins=cors_origins,
     )
+    # Register Socket.IO event handlers once the extension is initialized.
+    from app.sockets import events as _socket_events  # noqa: F401
 
     _register_request_hooks(app)
     _register_error_handlers(app)
@@ -194,6 +199,7 @@ def create_app(config_object: type[Config] | str | None = None) -> Flask:
     app.register_blueprint(auth_bp)
     app.register_blueprint(restaurants_bp)
     app.register_blueprint(orders_bp)
+    app.register_blueprint(delivery_bp)
 
     app.logger.info("Application initialized (env=%s).", app.config.get("APP_ENV"))
     return app

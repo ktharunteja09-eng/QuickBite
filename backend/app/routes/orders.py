@@ -13,7 +13,7 @@ from pydantic import BaseModel, ValidationError
 from app.exceptions import ValidationAppError
 from app.middleware.auth import require_auth, require_roles
 from app.schemas.orders import CreateOrderRequest, UpdateOrderStatusRequest
-from app.services import order_service
+from app.services import location_service, order_service
 
 orders_bp = Blueprint("orders", __name__, url_prefix="/api/v1/orders")
 
@@ -118,6 +118,17 @@ def list_my_rider_orders():
 def get_order(order_id: str):
     result = order_service.get_order_detail(
         order_id, g.current_user_id, g.current_user_role
+    )
+    return jsonify(result), 200
+
+
+@orders_bp.route("/<order_id>/location", methods=["GET"])
+@require_auth
+def get_order_location(order_id: str):
+    result = location_service.get_rider_location(
+        order_id=order_id,
+        actor_id=g.current_user_id,
+        actor_role=g.current_user_role,
     )
     return jsonify(result), 200
 
