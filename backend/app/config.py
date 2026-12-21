@@ -119,6 +119,10 @@ class Config:
     SNS_TOPIC_NAME: str = str(_DERIVED["SNS_TOPIC_NAME"])
     SNS_ORDER_EVENTS_TOPIC_ARN: str = os.getenv("SNS_ORDER_EVENTS_TOPIC_ARN", "").strip()
 
+    # Order Pricing & Idempotency
+    DEFAULT_DELIVERY_FEE: str = os.getenv("DEFAULT_DELIVERY_FEE", "40")
+    ORDER_IDEMPOTENCY_TTL_SECONDS: int = int(os.getenv("ORDER_IDEMPOTENCY_TTL_SECONDS", "600"))
+
     # SSM & CloudWatch
     SSM_PARAMETER_PREFIX: str = str(_DERIVED["SSM_PARAMETER_PREFIX"])
     CLOUDWATCH_LOG_GROUP: str = str(_DERIVED["CLOUDWATCH_LOG_GROUP"])

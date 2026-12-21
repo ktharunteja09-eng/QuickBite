@@ -79,7 +79,6 @@ def init_aws_clients(app: Flask) -> dict[str, Any]:
 
     dynamodb = session.resource("dynamodb", **ddb_kwargs)
     dynamodb_client = session.client("dynamodb", **ddb_kwargs)
-    sns = session.client("sns", config=boto_cfg)
 
     bundle = {
         "session": session,
@@ -88,10 +87,11 @@ def init_aws_clients(app: Flask) -> dict[str, Any]:
         "users_table": dynamodb.Table(app.config["USERS_TABLE"]),
         "restaurants_table": dynamodb.Table(app.config["RESTAURANTS_TABLE"]),
         "orders_table": dynamodb.Table(app.config["ORDERS_TABLE"]),
-        # S3 client is initialized lazily on first access in get_s3_client().
+        # S3 and SNS clients are initialized lazily on first access.
         "s3": None,
         "s3_config": s3_cfg,
-        "sns": sns,
+        "sns": None,
+        "sns_config": boto_cfg,
     }
     app.extensions["aws"] = bundle
     return bundle
@@ -128,7 +128,13 @@ def get_s3_client() -> Any:
 
 
 def get_sns_client() -> Any:
-    return current_app.extensions["aws"]["sns"]
+    """Lazily create and cache a regional SNS client using default IAM creds."""
+    bundle = current_app.extensions["aws"]
+    client = bundle.get("sns")
+    if client is None:
+        client = bundle["session"].client("sns", config=bundle["sns_config"])
+        bundle["sns"] = client
+    return client
 
 
 def hash_password_offloaded(password: str) -> str:
