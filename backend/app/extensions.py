@@ -14,10 +14,17 @@ import redis
 from argon2 import PasswordHasher
 from botocore.config import Config as BotoConfig
 from flask import Flask, current_app
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 from flask_socketio import SocketIO
 
 socketio = SocketIO()
 password_hasher = PasswordHasher()
+limiter = Limiter(
+    key_func=get_remote_address,
+    headers_enabled=True,
+    swallow_errors=False,
+)
 
 
 def init_redis(app: Flask) -> redis.Redis:
@@ -62,12 +69,14 @@ def init_aws_clients(app: Flask) -> dict[str, Any]:
         ddb_kwargs["endpoint_url"] = endpoint_url
 
     dynamodb = session.resource("dynamodb", **ddb_kwargs)
+    dynamodb_client = session.client("dynamodb", **ddb_kwargs)
     s3 = session.client("s3", config=boto_cfg)
     sns = session.client("sns", config=boto_cfg)
 
     bundle = {
         "session": session,
         "dynamodb": dynamodb,
+        "dynamodb_client": dynamodb_client,
         "users_table": dynamodb.Table(app.config["USERS_TABLE"]),
         "restaurants_table": dynamodb.Table(app.config["RESTAURANTS_TABLE"]),
         "orders_table": dynamodb.Table(app.config["ORDERS_TABLE"]),
@@ -80,6 +89,10 @@ def init_aws_clients(app: Flask) -> dict[str, Any]:
 
 def get_dynamodb_resource() -> Any:
     return current_app.extensions["aws"]["dynamodb"]
+
+
+def get_dynamodb_client() -> Any:
+    return current_app.extensions["aws"]["dynamodb_client"]
 
 
 def get_users_table() -> Any:

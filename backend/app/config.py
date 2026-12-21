@@ -63,9 +63,21 @@ class Config:
     # Security & JWT
     SECRET_KEY: str = os.getenv("SECRET_KEY", "")
     JWT_SECRET_KEY: str = os.getenv("JWT_SECRET_KEY", "")
+    JWT_ALGORITHM: str = "HS256"
     SSM_JWT_SECRET_PARAM: str = os.getenv("SSM_JWT_SECRET_PARAM", "").strip()
     JWT_ACCESS_EXPIRES_SECONDS: int = int(os.getenv("JWT_ACCESS_EXPIRES_SECONDS", "900"))
     JWT_REFRESH_EXPIRES_SECONDS: int = int(os.getenv("JWT_REFRESH_EXPIRES_SECONDS", "604800"))
+
+    # Redis-backed Rate Limiting (proxy-safe via ProxyFix x_for=1)
+    RATE_LIMIT_ENABLED: bool = os.getenv("RATE_LIMIT_ENABLED", "true").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+    }
+    RATE_LIMIT_STORAGE_URI: str = os.getenv("RATE_LIMIT_STORAGE_URI", "").strip()
+    RATE_LIMIT_AUTH_REGISTER: str = os.getenv("RATE_LIMIT_AUTH_REGISTER", "10 per minute")
+    RATE_LIMIT_AUTH_LOGIN: str = os.getenv("RATE_LIMIT_AUTH_LOGIN", "10 per minute")
+    RATE_LIMIT_AUTH_REFRESH: str = os.getenv("RATE_LIMIT_AUTH_REFRESH", "20 per minute")
 
     # Allowed Origins (used by Socket.IO; REST API is same-origin behind Caddy / Vite proxy)
     CORS_ORIGINS: list[str] = _parse_csv_env(
@@ -80,7 +92,7 @@ class Config:
     SOCKETIO_ASYNC_MODE: str = os.getenv("SOCKETIO_ASYNC_MODE", "gevent")
 
     # AWS Region & Optional Local Endpoint (leave empty in prod for real AWS DynamoDB)
-    AWS_REGION: str = os.getenv("AWS_REGION", "ap-south-1")
+    AWS_REGION: str = os.getenv("AWS_REGION", "ap-south-2")
     DYNAMODB_ENDPOINT_URL: str | None = os.getenv("DYNAMODB_ENDPOINT_URL") or None
 
     # DynamoDB Tables (lowercase, derived from RESOURCE_PREFIX)
@@ -133,8 +145,10 @@ class TestingConfig(Config):
     TESTING: bool = True
     APP_ENV: str = "testing"
     SOCKETIO_ASYNC_MODE: str = "threading"
-    SECRET_KEY: str = "test-only-secret-key"
-    JWT_SECRET_KEY: str = "test-only-jwt-secret-key"
+    SECRET_KEY: str = "test-only-secret-key-minimum-32-bytes"
+    JWT_SECRET_KEY: str = "test-only-jwt-secret-key-minimum-32-bytes"
+    RATE_LIMIT_ENABLED: bool = True
+    RATE_LIMIT_STORAGE_URI: str = "memory://"
 
 
 _CONFIG_MAP: dict[str, type[Config]] = {

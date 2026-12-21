@@ -518,8 +518,8 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--region",
-        default=os.getenv("AWS_REGION", "ap-south-1"),
-        help="AWS region (default: env AWS_REGION or 'ap-south-1').",
+        default=os.getenv("AWS_REGION", "ap-south-2"),
+        help="AWS region (default: env AWS_REGION or 'ap-south-2').",
     )
     parser.add_argument(
         "--endpoint-url",

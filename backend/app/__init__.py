@@ -9,11 +9,15 @@ from uuid import uuid4
 import boto3
 from botocore.exceptions import BotoCoreError, ClientError
 from flask import Flask, g, jsonify, request
+from flask_limiter.errors import RateLimitExceeded
 from pythonjsonlogger import jsonlogger
 from werkzeug.exceptions import HTTPException
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app.config import Config, get_config
-from app.extensions import init_aws_clients, init_redis, socketio
+from app.exceptions import AppError
+from app.extensions import init_aws_clients, init_redis, limiter, socketio
+from app.routes.auth import auth_bp
 from app.routes.health import health_bp
 
 _STATUS_ERROR_CODES: dict[int, str] = {
@@ -25,6 +29,7 @@ _STATUS_ERROR_CODES: dict[int, str] = {
     409: "CONFLICT",
     422: "UNPROCESSABLE_ENTITY",
     429: "TOO_MANY_REQUESTS",
+    503: "SERVICE_UNAVAILABLE",
 }
 
 
@@ -99,27 +104,43 @@ def _register_request_hooks(app: Flask) -> None:
 
 
 def _register_error_handlers(app: Flask) -> None:
-    def _error_response(code: str, message: str, status_code: int):
+    def _error_response(code: str, message: str, status_code: int, headers: list | None = None):
         req_id = getattr(g, "request_id", f"req_{uuid4().hex[:8]}")
-        return (
-            jsonify(
-                {
-                    "error": {
-                        "code": code,
-                        "message": message,
-                        "request_id": req_id,
-                    }
+        response = jsonify(
+            {
+                "error": {
+                    "code": code,
+                    "message": message,
+                    "request_id": req_id,
                 }
-            ),
-            status_code,
+            }
         )
+        response.status_code = status_code
+        if headers:
+            for key, value in headers:
+                if key.lower() not in {"content-type", "content-length"}:
+                    response.headers[key] = value
+        return response
+
+    @app.errorhandler(AppError)
+    def handle_app_error(exc: AppError):
+        return _error_response(exc.code, exc.message, exc.status_code)
+
+    @app.errorhandler(RateLimitExceeded)
+    def handle_rate_limit_exceeded(exc: RateLimitExceeded):
+        headers = list(exc.get_headers() or [])
+        has_retry_after = any(k.lower() == "retry-after" for k, _ in headers)
+        if not has_retry_after:
+            headers.append(("Retry-After", "60"))
+        message = f"Rate limit exceeded ({exc.description}). Please try again later."
+        return _error_response("TOO_MANY_REQUESTS", message, 429, headers=headers)
 
     @app.errorhandler(HTTPException)
     def handle_http_exception(exc: HTTPException):
         status_code = exc.code or 500
         code = _STATUS_ERROR_CODES.get(status_code, "HTTP_ERROR")
         message = exc.description or "Request failed."
-        return _error_response(code, message, status_code)
+        return _error_response(code, message, status_code, headers=list(exc.get_headers() or []))
 
     @app.errorhandler(Exception)
     def handle_unexpected_exception(exc: Exception):
@@ -136,6 +157,9 @@ def create_app(config_object: type[Config] | str | None = None) -> Flask:
     else:
         app.config.from_object(config_object)
 
+    # Trust exactly one reverse-proxy hop (Caddy) so X-Forwarded-For cannot be spoofed.
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)  # type: ignore[method-assign]
+
     _configure_logging(app)
     _fetch_jwt_secret_from_ssm(app)
     _validate_runtime_config(app)
@@ -144,6 +168,14 @@ def create_app(config_object: type[Config] | str | None = None) -> Flask:
 
     init_redis(app)
     init_aws_clients(app)
+
+    storage_uri = app.config.get("RATE_LIMIT_STORAGE_URI") or app.config["REDIS_URL"]
+    app.config["RATELIMIT_ENABLED"] = app.config.get("RATE_LIMIT_ENABLED", True)
+    app.config["RATELIMIT_STORAGE_URI"] = storage_uri
+    app.config["RATELIMIT_HEADERS_ENABLED"] = True
+    if app.config.get("TESTING"):
+        app.config.setdefault("RATELIMIT_KEY_PREFIX", f"test_{uuid4().hex[:8]}")
+    limiter.init_app(app)
 
     message_queue = None if app.config.get("TESTING") else app.config["REDIS_URL"]
     socketio.init_app(
@@ -157,6 +189,7 @@ def create_app(config_object: type[Config] | str | None = None) -> Flask:
     _register_error_handlers(app)
 
     app.register_blueprint(health_bp)
+    app.register_blueprint(auth_bp)
 
     app.logger.info("Application initialized (env=%s).", app.config.get("APP_ENV"))
     return app
