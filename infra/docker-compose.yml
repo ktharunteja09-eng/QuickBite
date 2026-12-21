@@ -94,6 +94,7 @@ services:
   # Optional offline development database (enabled with `--profile local`)
   dynamodb-local:
     image: amazon/dynamodb-local:latest
+    user: root
     profiles: ["local"]
     command: ["-jar", "DynamoDBLocal.jar", "-sharedDb", "-dbPath", "/home/dynamodblocal/data"]
     ports:
