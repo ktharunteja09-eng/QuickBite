@@ -12,7 +12,7 @@ This document defines the production-grade, **scale-ready** architecture for a m
 | **Frontend** | React 18, TypeScript, Vite, Tailwind CSS, TanStack Query, Zustand, Leaflet.js | Type-safe SPA with role-based routing, cached API state, and Leaflet live tracking (note: OSM public tiles are for demo/low-volume; production uses a dedicated tile provider). |
 | **Reverse Proxy & TLS** | Caddy (Docker on EC2) | Automatic HTTPS via `<elastic-ip>.sslip.io` (or custom domain). Serves built React static assets and proxies `/api/*` and `/socket.io/*` to `flask:5000` (Docker service name, never `localhost`). |
 | **Backend API** | Python 3.11, Flask (App Factory + Blueprints), Gunicorn, Pydantic v2 | Runs with `-w 1 -k geventwebsocket.gunicorn.workers.GeventWebSocketWorker` and early `gevent.monkey.patch_all()`. Argon2 password hashing is offloaded to `gevent.get_hub().threadpool.spawn()` so logins never stall WebSocket heartbeats. |
-| **Real-Time & State** | Flask-SocketIO + Redis (`--appendonly yes` with Docker volume) | Redis handles SocketIO `message_queue`, API rate-limiting, persistent JWT blocklists, and high-frequency Rider GPS coordinates (avoiding 5x DynamoDB write amplification). |
+| **Real-Time & State** | Flask-SocketIO + Redis (`--appendonly yes`, `--maxmemory 128mb --maxmemory-policy noeviction` with Docker volume) | Redis handles SocketIO `message_queue`, API rate-limiting (`flask-limiter`), persistent JWT blocklists, and high-frequency Rider GPS coordinates (avoiding 5x DynamoDB write amplification). |
 | **Primary Database** | Amazon DynamoDB (On-Demand + PITR enabled) | Serverless NoSQL with zero table scans, targeted GSI projections, atomic `ConditionExpression` transitions, and `Decimal` numeric serialization. |
 | **Notifications** | Amazon SNS (Standard Topic) | Publishes order lifecycle events asynchronously. **India (`+91`) Reality:** Direct SMS requires TRAI DLT registration and new AWS accounts start in the SMS Sandbox. For live demos, SNS publishes to pre-verified team emails/SMS numbers; **Amazon SES** is documented as the production path for transactional customer emails. |
 | **Media Storage** | Amazon S3 (Block Public Access ON) | Restaurant dish photos uploaded directly via **Presigned POST** (enforcing `image/*` content type and `<= 5 MB` size limit) with bucket CORS configured; served via **Presigned GET** URLs (or CloudFront OAC). |
@@ -70,16 +70,25 @@ This document defines the production-grade, **scale-ready** architecture for a m
 
 ## 4. IAM Security & AWS Academy Fallback (Objectives 2 & 5)
 
+### Resource Naming & Runtime Environment Variables
+All AWS resource names derive from lowercase `RESOURCE_PREFIX` (default: `foodapp`), and display branding derives from `APP_NAME` / `VITE_APP_NAME`:
+- **Environment Mode:** `APP_ENV` (`development` | `production` | `testing`) — replaces deprecated `FLASK_ENV`.
+- **DynamoDB Tables:** `{RESOURCE_PREFIX}-users`, `{RESOURCE_PREFIX}-restaurants`, `{RESOURCE_PREFIX}-orders` (with optional `DYNAMODB_*_TABLE` overrides).
+- **S3 Bucket:** `{RESOURCE_PREFIX}-media-<account>` (presigned access scoped strictly to `menu/*`).
+- **SNS Topic:** `{RESOURCE_PREFIX}-order-events`.
+- **SSM Parameter Prefix:** `/{RESOURCE_PREFIX}/*`.
+- **CloudWatch Log Group & Namespace:** `/{RESOURCE_PREFIX}/backend` and `CLOUDWATCH_NAMESPACE` (default: `{RESOURCE_PREFIX}`).
+
 ### Least-Privilege EC2 IAM Policy Requirements
 Your `infra/iam-policy.json` must explicitly include **both base table ARNs and `/index/*` ARNs**:
-- **DynamoDB:** `GetItem`, `PutItem`, `UpdateItem`, `DeleteItem`, `Query`, `TransactWriteItems` on:
-  - `arn:aws:dynamodb:<region>:<account>:table/Users` and `.../table/Users/index/*`
-  - `arn:aws:dynamodb:<region>:<account>:table/Restaurants` and `.../table/Restaurants/index/*`
-  - `arn:aws:dynamodb:<region>:<account>:table/Orders` and `.../table/Orders/index/*`
-- **SNS:** `sns:Publish` strictly on `arn:aws:sns:<region>:<account>:OrderEventsTopic`.
-- **S3:** `s3:PutObject`, `s3:GetObject` strictly on `arn:aws:s3:::<menu-bucket>/menu/*`.
-- **SSM & KMS:** `ssm:GetParameter` on `/food-delivery/*` and `kms:Decrypt` on the default SSM KMS key.
-- **CloudWatch:** `logs:CreateLogGroup`, `logs:CreateLogStream`, `logs:PutLogEvents`, `logs:DescribeLogStreams`, and `cloudwatch:PutMetricData`.
+- **DynamoDB:** `GetItem`, `PutItem`, `UpdateItem`, `DeleteItem`, `Query`, `BatchGetItem` (note: IAM has no `dynamodb:TransactWriteItems` action; transactions authorize via the underlying item actions, and `dynamodb:Scan` is excluded) on:
+  - `arn:aws:dynamodb:<region>:<account>:table/<RESOURCE_PREFIX>-users` and `.../table/<RESOURCE_PREFIX>-users/index/*`
+  - `arn:aws:dynamodb:<region>:<account>:table/<RESOURCE_PREFIX>-restaurants` and `.../table/<RESOURCE_PREFIX>-restaurants/index/*`
+  - `arn:aws:dynamodb:<region>:<account>:table/<RESOURCE_PREFIX>-orders` and `.../table/<RESOURCE_PREFIX>-orders/index/*`
+- **SNS:** `sns:Publish` strictly on `arn:aws:sns:<region>:<account>:<RESOURCE_PREFIX>-order-events`.
+- **S3:** `s3:PutObject`, `s3:GetObject` strictly on `arn:aws:s3:::<RESOURCE_PREFIX>-media-<account>/menu/*`.
+- **SSM & KMS:** `ssm:GetParameter` on `arn:aws:ssm:<region>:<account>:parameter/<RESOURCE_PREFIX>/*` and `kms:Decrypt` on the default SSM KMS key (`kms:ViaService: ssm.<region>.amazonaws.com`).
+- **CloudWatch:** `logs:CreateLogGroup`, `logs:CreateLogStream`, `logs:PutLogEvents`, `logs:DescribeLogStreams`, `logs:PutRetentionPolicy` on `log-group:/<RESOURCE_PREFIX>/*`, and `cloudwatch:PutMetricData` conditioned on `cloudwatch:namespace = <CLOUDWATCH_NAMESPACE>`.
 
 > **AWS Academy Sandbox Note:** If deployed in an AWS Academy Learner Lab where custom IAM roles are restricted, attach the pre-provisioned `LabRole` to EC2, keep `infra/iam-policy.json` in the repo, and run an **IAM Policy Simulator** negative test (proving `Scan` or unauthorized table access is denied) to satisfy Objective 5.
 
@@ -108,7 +117,8 @@ Every state transition is enforced server-side with an atomic DynamoDB `Conditio
 ### Reliability Controls
 - All Docker services configured with `restart: unless-stopped`.
 - EC2 Status Check Auto-Recovery CloudWatch Alarm enabled.
-- Public `GET /api/health` performs a lightweight liveness check (no deep AWS describe calls exposed publicly).
+- Public `GET /api/health` is a strict liveness check returning `200 {"status": "ok"}` with zero Redis/DynamoDB calls.
+- Internal `GET /api/health/ready` checks Redis and DynamoDB readiness (blocked with `404` at Caddy so it cannot be abused publicly).
 
 ### Load Testing Targets (Locust — Run from External Machine)
 - **Workload:** 100 concurrent users (70% browsing menus, 15% placing orders, 10% restaurant updates, 5% rider claims/GPS).

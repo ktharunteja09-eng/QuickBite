@@ -1,0 +1,98 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "DynamoDBLeastPrivilegeNoScan",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:Query",
+        "dynamodb:BatchGetItem"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:<REGION>:<ACCOUNT_ID>:table/<RESOURCE_PREFIX>-users",
+        "arn:aws:dynamodb:<REGION>:<ACCOUNT_ID>:table/<RESOURCE_PREFIX>-users/index/*",
+        "arn:aws:dynamodb:<REGION>:<ACCOUNT_ID>:table/<RESOURCE_PREFIX>-restaurants",
+        "arn:aws:dynamodb:<REGION>:<ACCOUNT_ID>:table/<RESOURCE_PREFIX>-restaurants/index/*",
+        "arn:aws:dynamodb:<REGION>:<ACCOUNT_ID>:table/<RESOURCE_PREFIX>-orders",
+        "arn:aws:dynamodb:<REGION>:<ACCOUNT_ID>:table/<RESOURCE_PREFIX>-orders/index/*"
+      ]
+    },
+    {
+      "Sid": "SNSOrderEventsPublish",
+      "Effect": "Allow",
+      "Action": [
+        "sns:Publish"
+      ],
+      "Resource": [
+        "arn:aws:sns:<REGION>:<ACCOUNT_ID>:<RESOURCE_PREFIX>-order-events"
+      ]
+    },
+    {
+      "Sid": "S3MenuMediaPresignedAccess",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:GetObject"
+      ],
+      "Resource": [
+        "arn:aws:s3:::<RESOURCE_PREFIX>-media-<ACCOUNT_ID>/menu/*"
+      ]
+    },
+    {
+      "Sid": "SSMParameterRead",
+      "Effect": "Allow",
+      "Action": [
+        "ssm:GetParameter"
+      ],
+      "Resource": [
+        "arn:aws:ssm:<REGION>:<ACCOUNT_ID>:parameter/<RESOURCE_PREFIX>/*"
+      ]
+    },
+    {
+      "Sid": "KMSDecryptForSSMOnly",
+      "Effect": "Allow",
+      "Action": [
+        "kms:Decrypt"
+      ],
+      "Resource": [
+        "arn:aws:kms:<REGION>:<ACCOUNT_ID>:key/<SSM_KMS_KEY_ID>"
+      ],
+      "Condition": {
+        "StringEquals": {
+          "kms:ViaService": "ssm.<REGION>.amazonaws.com"
+        }
+      }
+    },
+    {
+      "Sid": "CloudWatchLogsWrite",
+      "Effect": "Allow",
+      "Action": [
+        "logs:CreateLogGroup",
+        "logs:CreateLogStream",
+        "logs:PutLogEvents",
+        "logs:DescribeLogStreams",
+        "logs:PutRetentionPolicy"
+      ],
+      "Resource": [
+        "arn:aws:logs:<REGION>:<ACCOUNT_ID>:log-group:/<RESOURCE_PREFIX>/*"
+      ]
+    },
+    {
+      "Sid": "CloudWatchCustomMetrics",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:PutMetricData"
+      ],
+      "Resource": "*",
+      "Condition": {
+        "StringEquals": {
+          "cloudwatch:namespace": "<CLOUDWATCH_NAMESPACE>"
+        }
+      }
+    }
+  ]
+}

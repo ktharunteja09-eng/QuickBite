@@ -1,0 +1,117 @@
+# Container stack for the cloud-native food delivery platform.
+# Pass `--env-file` explicitly so top-level `${RESOURCE_PREFIX}` and `${DOMAIN}` resolve:
+#   From repository root:
+#     Production / AWS:   docker compose --env-file .env -f infra/docker-compose.yml up -d --build
+#     Offline local dev:  docker compose --env-file .env -f infra/docker-compose.yml --profile local up -d --build
+#   From inside infra/:
+#     Offline local dev:  docker compose --env-file ../.env -f docker-compose.yml --profile local up -d --build
+
+name: ${RESOURCE_PREFIX:-foodapp}
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  redis:
+    image: redis:7-alpine
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--appendfsync",
+        "everysec",
+        "--maxmemory",
+        "128mb",
+        "--maxmemory-policy",
+        "noeviction",
+      ]
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      - app_net
+
+  flask:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    env_file:
+      - ../.env
+    environment:
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+    expose:
+      - "5000"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/api/health', timeout=3)",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      - app_net
+
+  caddy:
+    image: caddy:2-alpine
+    environment:
+      - DOMAIN=${DOMAIN:-:80}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../frontend/dist:/srv:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      flask:
+        condition: service_healthy
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      - app_net
+
+  # Optional offline development database (enabled with `--profile local`)
+  dynamodb-local:
+    image: amazon/dynamodb-local:latest
+    profiles: ["local"]
+    command: ["-jar", "DynamoDBLocal.jar", "-sharedDb", "-dbPath", "/home/dynamodblocal/data"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - dynamodb_data:/home/dynamodblocal/data
+    working_dir: /home/dynamodblocal
+    restart: unless-stopped
+    logging: *default-logging
+    networks:
+      - app_net
+
+volumes:
+  redis_data:
+  caddy_data:
+  caddy_config:
+  dynamodb_data:
+
+networks:
+  app_net:
+    driver: bridge

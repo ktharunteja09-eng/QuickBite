@@ -1,0 +1,43 @@
+# Reverse proxy, automatic TLS, and static SPA server.
+# Set DOMAIN=<elastic-ip>.sslip.io (or custom domain) in ../.env for automatic HTTPS.
+# Defaults to :80 (HTTP) for local development.
+
+{$DOMAIN::80} {
+	log {
+		output stdout
+		format json
+	}
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Block public access to internal readiness check (prevents unauthenticated DynamoDB traffic)
+	handle /api/health/ready {
+		respond 404
+	}
+	handle /api/health/ready/* {
+		respond 404
+	}
+
+	# REST API (including /api/health and /api/v1/*)
+	handle /api/* {
+		reverse_proxy flask:5000
+	}
+
+	# WebSockets (Socket.IO) — Caddy forwards Upgrade/Connection headers automatically
+	handle /socket.io/* {
+		reverse_proxy flask:5000
+	}
+
+	# Static React SPA assets built into ../frontend/dist
+	handle {
+		root * /srv
+		encode zstd gzip
+		try_files {path} /index.html
+		file_server
+	}
+}

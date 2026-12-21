@@ -12,7 +12,14 @@
 
 ## 2. Table Definitions
 
-### Table 1: `Users`
+> **Physical Table Naming Convention:** All table names are lowercase and derived from `RESOURCE_PREFIX` (default: `foodapp`):
+> - `Users` → `{RESOURCE_PREFIX}-users`
+> - `Restaurants` → `{RESOURCE_PREFIX}-restaurants`
+> - `Orders` → `{RESOURCE_PREFIX}-orders`
+>
+> Optional overrides (`DYNAMODB_USERS_TABLE`, `DYNAMODB_RESTAURANTS_TABLE`, `DYNAMODB_ORDERS_TABLE`) are supported via environment variables. Runtime mode uses `APP_ENV` (`development` | `production` | `testing`), and custom CloudWatch metrics use `CLOUDWATCH_NAMESPACE` (default: `{RESOURCE_PREFIX}`).
+
+### Table 1: `Users` (`{RESOURCE_PREFIX}-users`)
 Stores user profiles and email uniqueness lock items.
 
 - **Partition Key (PK):** `user_id` (`S` — `usr_<uuid>` OR `EMAIL#<lowercased_email>` for uniqueness lock items)
@@ -29,7 +36,7 @@ If the email exists, DynamoDB aborts the transaction and Flask returns `409 Conf
 
 ---
 
-### Table 2: `Restaurants` (Composite Key for Atomic Menu Edits)
+### Table 2: `Restaurants` (`{RESOURCE_PREFIX}-restaurants`, Composite Key for Atomic Menu Edits)
 Uses a single-table `PK/SK` pattern so updating or deleting a single dish is an atomic item operation instead of rewriting an entire embedded array.
 
 - **Partition Key (PK):** `restaurant_id` (`S` — e.g., `rst_101`)
@@ -79,7 +86,7 @@ Uses a single-table `PK/SK` pattern so updating or deleting a single dish is an 
 
 ---
 
-### Table 3: `Orders`
+### Table 3: `Orders` (`{RESOURCE_PREFIX}-orders`)
 Central transaction table with lean GSI projections and composite status sort keys.
 
 - **Partition Key (PK):** `order_id` (`S` — `ord_<uuid>`)

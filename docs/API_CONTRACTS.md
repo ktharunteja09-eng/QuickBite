@@ -22,7 +22,8 @@
 
 | Method | Endpoint | Auth / Role | Description |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/health` | Public | Lightweight liveness check (`{ "status": "ok" }`). Does not expose internal AWS details. |
+| `GET` | `/api/health` | Public | Strict liveness check (`{ "status": "ok" }`). Zero Redis/DynamoDB calls. |
+| `GET` | `/api/health/ready` | Internal Only (Caddy returns `404`) | Readiness check verifying Redis PING and DynamoDB connectivity via repository layer. |
 | `POST` | `/auth/register` | Public (Rate-limited) | Creates user with `TransactWriteItems` email uniqueness check. Accepts `role` (`CUSTOMER`, `RESTAURANT`, `RIDER`). |
 | `POST` | `/auth/login` | Public (Rate-limited) | Verifies Argon2 hash (in gevent threadpool). Returns `access_token` (15m) + `refresh_token` (7d with `jti`). |
 | `POST` | `/auth/refresh` | Refresh Token | Rotates refresh token: blocklists old `jti` in Redis AOF and issues a new pair. |
