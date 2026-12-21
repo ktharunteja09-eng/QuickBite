@@ -19,6 +19,7 @@ from app.exceptions import AppError
 from app.extensions import init_aws_clients, init_redis, limiter, socketio
 from app.routes.auth import auth_bp
 from app.routes.health import health_bp
+from app.routes.restaurants import restaurants_bp
 
 _STATUS_ERROR_CODES: dict[int, str] = {
     400: "BAD_REQUEST",
@@ -190,6 +191,7 @@ def create_app(config_object: type[Config] | str | None = None) -> Flask:
 
     app.register_blueprint(health_bp)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(restaurants_bp)
 
     app.logger.info("Application initialized (env=%s).", app.config.get("APP_ENV"))
     return app

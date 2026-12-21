@@ -112,6 +112,8 @@ class Config:
     # S3 Media Storage
     S3_MEDIA_BUCKET: str = str(_DERIVED["S3_MEDIA_BUCKET"])
     S3_MAX_UPLOAD_BYTES: int = int(os.getenv("S3_MAX_UPLOAD_BYTES", str(5 * 1024 * 1024)))
+    S3_PRESIGN_EXPIRES_SECONDS: int = int(os.getenv("S3_PRESIGN_EXPIRES_SECONDS", "300"))
+    S3_PRESIGN_GET_EXPIRES_SECONDS: int = int(os.getenv("S3_PRESIGN_GET_EXPIRES_SECONDS", "900"))
 
     # SNS Notifications
     SNS_TOPIC_NAME: str = str(_DERIVED["SNS_TOPIC_NAME"])

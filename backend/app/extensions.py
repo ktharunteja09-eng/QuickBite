@@ -62,6 +62,15 @@ def init_aws_clients(app: Flask) -> dict[str, Any]:
         retries={"max_attempts": 2, "mode": "standard"},
     )
 
+    s3_cfg = BotoConfig(
+        region_name=region,
+        signature_version="s3v4",
+        s3={"addressing_style": "virtual"},
+        connect_timeout=timeout,
+        read_timeout=timeout,
+        retries={"max_attempts": 2, "mode": "standard"},
+    )
+
     session = boto3.Session(region_name=region)
 
     ddb_kwargs: dict[str, Any] = {"config": boto_cfg}
@@ -70,7 +79,6 @@ def init_aws_clients(app: Flask) -> dict[str, Any]:
 
     dynamodb = session.resource("dynamodb", **ddb_kwargs)
     dynamodb_client = session.client("dynamodb", **ddb_kwargs)
-    s3 = session.client("s3", config=boto_cfg)
     sns = session.client("sns", config=boto_cfg)
 
     bundle = {
@@ -80,7 +88,9 @@ def init_aws_clients(app: Flask) -> dict[str, Any]:
         "users_table": dynamodb.Table(app.config["USERS_TABLE"]),
         "restaurants_table": dynamodb.Table(app.config["RESTAURANTS_TABLE"]),
         "orders_table": dynamodb.Table(app.config["ORDERS_TABLE"]),
-        "s3": s3,
+        # S3 client is initialized lazily on first access in get_s3_client().
+        "s3": None,
+        "s3_config": s3_cfg,
         "sns": sns,
     }
     app.extensions["aws"] = bundle
@@ -108,7 +118,13 @@ def get_orders_table() -> Any:
 
 
 def get_s3_client() -> Any:
-    return current_app.extensions["aws"]["s3"]
+    """Lazily create and cache a regional SigV4 S3 client using default IAM creds."""
+    bundle = current_app.extensions["aws"]
+    client = bundle.get("s3")
+    if client is None:
+        client = bundle["session"].client("s3", config=bundle["s3_config"])
+        bundle["s3"] = client
+    return client
 
 
 def get_sns_client() -> Any:
