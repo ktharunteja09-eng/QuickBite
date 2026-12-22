@@ -1,0 +1,61 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	log {
+		output stdout
+		format json
+	}
+
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		# Raise to "max-age=31536000; includeSubDomains" after verifying HTTPS works reliably
+		Strict-Transport-Security "max-age=300"
+		-Server
+	}
+
+	# Block internal readiness probe at edge to prevent unauthenticated DynamoDB traffic
+	respond /api/health/ready* 404
+
+	# REST API
+	handle /api/* {
+		reverse_proxy flask:5000
+	}
+
+	# WebSockets (Socket.IO) — Caddy forwards Upgrade/Connection headers automatically
+	handle /socket.io/* {
+		reverse_proxy flask:5000
+	}
+
+	# Static root files must never silently fall back to index.html
+	handle /favicon.svg {
+		root * /srv
+		file_server
+	}
+	handle /favicon.ico {
+		root * /srv
+		file_server
+	}
+	handle /manifest.webmanifest {
+		root * /srv
+		file_server
+	}
+
+	# Built React SPA assets with differentiated caching policies
+	handle {
+		root * /srv
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		@images path /images/*
+		header @images Cache-Control "public, max-age=86400"
+		@index path / /index.html
+		header @index Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

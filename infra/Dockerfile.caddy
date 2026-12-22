@@ -1,0 +1,26 @@
+# Multi-stage production build for React/Vite SPA + Caddy 2 reverse proxy.
+# Build context must be the repository root (`..` from infra/).
+
+FROM node:20-alpine AS builder
+
+WORKDIR /app
+
+COPY frontend/package*.json ./
+RUN npm ci
+
+COPY frontend/ ./
+
+ARG VITE_APP_NAME=QuickBite
+ARG VITE_API_BASE_URL=/api/v1
+ARG VITE_SOCKET_URL=
+
+ENV VITE_APP_NAME=${VITE_APP_NAME} \
+    VITE_API_BASE_URL=${VITE_API_BASE_URL} \
+    VITE_SOCKET_URL=${VITE_SOCKET_URL}
+
+RUN npm run build
+
+FROM caddy:2-alpine
+
+COPY --from=builder /app/dist /srv
+COPY infra/Caddyfile.prod /etc/caddy/Caddyfile
