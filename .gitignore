@@ -17,6 +17,7 @@ venv/
 node_modules/
 dist/
 build/
+*.tsbuildinfo
 
 # Redis / local data & logs
 redis-data/

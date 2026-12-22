@@ -1,0 +1,18 @@
+/* Single-file semantic theme tokens — edit values here to rebrand globally. */
+:root {
+  --brand-primary: #D95F0E;
+  --brand-primary-hover: #B84D09;
+  --brand-tint: #FBECE1;
+
+  --bg-page: #F9F7F4;
+  --bg-hero: #F1EBE3;
+  --bg-card: #FFFFFF;
+  --border-subtle: #E8E1D9;
+
+  --text-primary: #231D19;
+  --text-muted: #6E655E;
+  --star-rating: #E67E22;
+
+  --veg: #15803D;
+  --non-veg: #B91C1C;
+}
