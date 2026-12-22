@@ -10,9 +10,10 @@ from typing import TypeVar
 from flask import Blueprint, g, jsonify, request
 from pydantic import BaseModel, ValidationError
 
-from app.exceptions import ValidationAppError
+from app.exceptions import UnprocessableEntityError, ValidationAppError
 from app.middleware.auth import require_auth, require_roles
-from app.schemas.orders import CreateOrderRequest, UpdateOrderStatusRequest
+from app.routes._helpers import parse_limit
+from app.schemas.orders import CreateOrderRequest, ReviewOrderRequest, UpdateOrderStatusRequest
 from app.services import location_service, order_service
 
 orders_bp = Blueprint("orders", __name__, url_prefix="/api/v1/orders")
@@ -20,7 +21,7 @@ orders_bp = Blueprint("orders", __name__, url_prefix="/api/v1/orders")
 _SchemaT = TypeVar("_SchemaT", bound=BaseModel)
 
 
-def _parse_json(schema_cls: type[_SchemaT]) -> _SchemaT:
+def _parse_json(schema_cls: type[_SchemaT], *, coords_422: bool = False) -> _SchemaT:
     data = request.get_json(silent=True)
     if data is None or not isinstance(data, dict):
         raise ValidationAppError("Request body must be a valid JSON object.")
@@ -28,32 +29,22 @@ def _parse_json(schema_cls: type[_SchemaT]) -> _SchemaT:
         return schema_cls.model_validate(data)
     except ValidationError as exc:
         first = exc.errors()[0]
-        field = ".".join(str(part) for part in first.get("loc", ()))
+        loc = first.get("loc", ())
+        field = ".".join(str(part) for part in loc)
         msg = first.get("msg", "Invalid input.")
         if msg.startswith("Value error, "):
             msg = msg[len("Value error, ") :]
         detail = f"{field}: {msg}" if field else msg
+        if coords_422 and loc and loc[0] == "delivery_address":
+            raise UnprocessableEntityError(detail) from exc
         raise ValidationAppError(detail) from exc
-
-
-def _parse_limit(default: int = 20, max_limit: int = 50) -> int:
-    raw = request.args.get("limit")
-    if raw is None or raw == "":
-        return default
-    try:
-        limit = int(raw)
-    except ValueError as exc:
-        raise ValidationAppError("limit query parameter must be an integer.") from exc
-    if limit < 1 or limit > max_limit:
-        raise ValidationAppError(f"limit query parameter must be between 1 and {max_limit}.")
-    return limit
 
 
 @orders_bp.route("", methods=["POST"])
 @require_auth
 @require_roles("CUSTOMER")
 def create_order():
-    payload = _parse_json(CreateOrderRequest)
+    payload = _parse_json(CreateOrderRequest, coords_422=True)
     idem_key = (request.headers.get("Idempotency-Key") or "").strip()[:128] or None
     result = order_service.create_order(
         customer_id=g.current_user_id,
@@ -67,7 +58,7 @@ def create_order():
 @require_auth
 @require_roles("CUSTOMER", "ADMIN")
 def list_my_orders():
-    limit = _parse_limit()
+    limit = parse_limit()
     cursor = request.args.get("cursor") or None
     result = order_service.list_customer_orders(
         g.current_user_id, limit=limit, cursor=cursor
@@ -79,7 +70,7 @@ def list_my_orders():
 @require_auth
 @require_roles("RESTAURANT", "ADMIN")
 def list_restaurant_orders(restaurant_id: str):
-    limit = _parse_limit()
+    limit = parse_limit(default=20, max_limit=100)
     cursor = request.args.get("cursor") or None
     status = request.args.get("status") or None
     result = order_service.list_restaurant_orders(
@@ -97,7 +88,7 @@ def list_restaurant_orders(restaurant_id: str):
 @require_auth
 @require_roles("RIDER", "ADMIN")
 def list_available_orders():
-    limit = _parse_limit()
+    limit = parse_limit()
     cursor = request.args.get("cursor") or None
     result = order_service.list_available_orders(limit=limit, cursor=cursor)
     return jsonify(result), 200
@@ -107,7 +98,7 @@ def list_available_orders():
 @require_auth
 @require_roles("RIDER", "ADMIN")
 def list_my_rider_orders():
-    limit = _parse_limit()
+    limit = parse_limit()
     cursor = request.args.get("cursor") or None
     result = order_service.list_rider_orders(g.current_user_id, limit=limit, cursor=cursor)
     return jsonify(result), 200
@@ -196,3 +187,16 @@ def complete_order(order_id: str):
         actor_role=g.current_user_role,
     )
     return jsonify(result), 200
+
+
+@orders_bp.route("/<order_id>/review", methods=["POST"])
+@require_auth
+@require_roles("CUSTOMER")
+def review_order(order_id: str):
+    payload = _parse_json(ReviewOrderRequest)
+    result = order_service.review_order(
+        order_id=order_id,
+        customer_id=g.current_user_id,
+        payload=payload,
+    )
+    return jsonify(result), 201

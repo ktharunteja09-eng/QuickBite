@@ -1,0 +1,430 @@
+{
+  "schema_version": 1,
+  "currency": "INR",
+  "dev_only": true,
+  "_dev_placeholders": "lat/lng, avg_prep_mins, delivery_radius_km, packing_fee, free_delivery_within_km, same-day hours, null image_key values, and Swiggy decimal prices rounded to nearest integer INR are dev placeholders pending owner confirmation.",
+  "restaurant": {
+    "name": "Springs Hotel",
+    "cuisine": [
+      "South Indian",
+      "Chinese"
+    ],
+    "address": "D.No: 10-128/6-9, Near Shilparamam, Tiruchanur Flyover Bridge, Nethaji Nagar, Tiruchanoor Road, Tirupati-517503, Andhra Pradesh",
+    "lat": 13.6175,
+    "lng": 79.4422,
+    "avg_prep_mins": 30,
+    "opens_at": "06:30",
+    "closes_at": "22:30",
+    "delivery_radius_km": 6,
+    "packing_fee": 10,
+    "free_delivery_within_km": 0,
+    "free_item_threshold": null,
+    "free_item_name": null,
+    "payment_methods": [
+      "COD"
+    ]
+  },
+  "categories": [
+    "Breakfast & Dosas",
+    "Idly, Pongal & Tiffins",
+    "Curries & Chinese"
+  ],
+  "menu": [
+    {
+      "item_id": "itm_8d1e5eec",
+      "name": "Plain Dosa",
+      "category": "Breakfast & Dosas",
+      "price": 113,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_398d6806",
+      "name": "Masala Dosa",
+      "category": "Breakfast & Dosas",
+      "price": 145,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_297cc2ab",
+      "name": "Onion Dosa",
+      "category": "Breakfast & Dosas",
+      "price": 145,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_dbd63718",
+      "name": "Karam Dosa",
+      "category": "Breakfast & Dosas",
+      "price": 129,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_1c4bdf26",
+      "name": "Rawa Dosa",
+      "category": "Breakfast & Dosas",
+      "price": 145,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_616973d5",
+      "name": "Ghee Dosa",
+      "category": "Breakfast & Dosas",
+      "price": 161,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_e935c9d4",
+      "name": "Ghee Masala Dosa",
+      "category": "Breakfast & Dosas",
+      "price": 161,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_91d59f8b",
+      "name": "Ghee Podi Dosa",
+      "category": "Breakfast & Dosas",
+      "price": 161,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_8e7f2d2d",
+      "name": "Ghee Karam Dosa",
+      "category": "Breakfast & Dosas",
+      "price": 177,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_eb9000e1",
+      "name": "Ghee Onion Dosa",
+      "category": "Breakfast & Dosas",
+      "price": 193,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_c922210e",
+      "name": "Podi Dosa",
+      "category": "Breakfast & Dosas",
+      "price": 161,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_c2de4521",
+      "name": "Podi Karam Dosa",
+      "category": "Breakfast & Dosas",
+      "price": 193,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_7e5e56b0",
+      "name": "Butter Dosa",
+      "category": "Breakfast & Dosas",
+      "price": 193,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_babba19b",
+      "name": "Set Dosa",
+      "category": "Breakfast & Dosas",
+      "price": 193,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_6ee9e86d",
+      "name": "Spl Mulbagal Dosa",
+      "category": "Breakfast & Dosas",
+      "price": 193,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_650a382a",
+      "name": "Paneer Dosa",
+      "category": "Breakfast & Dosas",
+      "price": 225,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_4e997c73",
+      "name": "Springs Special Dosa",
+      "category": "Breakfast & Dosas",
+      "price": 242,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_88624493",
+      "name": "Pesarattu",
+      "category": "Breakfast & Dosas",
+      "price": 161,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_459429b1",
+      "name": "Upma Pesarattu",
+      "category": "Breakfast & Dosas",
+      "price": 177,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_3f91e6a5",
+      "name": "Uthapam Tomato",
+      "category": "Breakfast & Dosas",
+      "price": 177,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_0ea85ea6",
+      "name": "Idly (2 Pcs)",
+      "category": "Idly, Pongal & Tiffins",
+      "price": 72,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_b7d2c3ca",
+      "name": "Sambar Idly (2 Pcs)",
+      "category": "Idly, Pongal & Tiffins",
+      "price": 89,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_d1cddf18",
+      "name": "Idly + Vada",
+      "category": "Idly, Pongal & Tiffins",
+      "price": 97,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_70f4d5d9",
+      "name": "Idly (3 Nos)",
+      "category": "Idly, Pongal & Tiffins",
+      "price": 113,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_fa2ab0dd",
+      "name": "Idly 2 + Vada 1",
+      "category": "Idly, Pongal & Tiffins",
+      "price": 121,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_cfbf994f",
+      "name": "Chapathi (2 Nos)",
+      "category": "Idly, Pongal & Tiffins",
+      "price": 129,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_d97cab1f",
+      "name": "Button Ghee Podi Idly",
+      "category": "Idly, Pongal & Tiffins",
+      "price": 145,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_14e29a3c",
+      "name": "Button Ghee Sambar Idly",
+      "category": "Idly, Pongal & Tiffins",
+      "price": 161,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_b65869ca",
+      "name": "Pongal",
+      "category": "Idly, Pongal & Tiffins",
+      "price": 161,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_94de981b",
+      "name": "Poori (2 Pcs)",
+      "category": "Idly, Pongal & Tiffins",
+      "price": 161,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_f36f1d77",
+      "name": "Upma",
+      "category": "Idly, Pongal & Tiffins",
+      "price": 161,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_fe46db94",
+      "name": "Set Dosa Vadacurry",
+      "category": "Idly, Pongal & Tiffins",
+      "price": 242,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_9f4129f9",
+      "name": "Idly Vadacurry",
+      "category": "Idly, Pongal & Tiffins",
+      "price": 258,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_cfc6f1bf",
+      "name": "Dal Fry",
+      "category": "Curries & Chinese",
+      "price": 290,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_b4caa90c",
+      "name": "Gobi Fried Rice",
+      "category": "Curries & Chinese",
+      "price": 370,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_65fa2ce1",
+      "name": "Mushroom Pepper Fry",
+      "category": "Curries & Chinese",
+      "price": 403,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    }
+  ]
+}

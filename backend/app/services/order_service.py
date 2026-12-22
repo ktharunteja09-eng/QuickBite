@@ -19,6 +19,7 @@ from app.exceptions import (
     AuthorizationError,
     ConflictError,
     NotFoundError,
+    UnprocessableEntityError,
     ValidationAppError,
 )
 from app.extensions import get_redis
@@ -28,7 +29,7 @@ from app.repositories.notification_repository import notification_repository
 from app.repositories.order_repository import order_repository
 from app.repositories.restaurant_repository import restaurant_repository
 from app.repositories.user_repository import user_repository
-from app.schemas.orders import ORDER_STATUSES, CreateOrderRequest
+from app.schemas.orders import ORDER_STATUSES, CreateOrderRequest, ReviewOrderRequest
 from app.sockets.emitter import emit_order_created, emit_order_transition
 
 _IDEMPOTENCY_PREFIX = "idem:order:"
@@ -180,16 +181,42 @@ def create_order(
             }
         )
 
-    delivery_fee = Decimal(str(current_app.config.get("DEFAULT_DELIVERY_FEE", "40")))
-    total_amount = subtotal + delivery_fee
-
     rest_loc = meta.get("location") or {}
-    dist_km = _haversine_km(
-        float(rest_loc.get("lat", 0)),
-        float(rest_loc.get("lng", 0)),
-        payload.delivery_address.lat,
-        payload.delivery_address.lng,
-    )
+    try:
+        rest_lat = float(rest_loc["lat"])
+        rest_lng = float(rest_loc["lng"])
+        cust_lat = float(payload.delivery_address.lat)
+        cust_lng = float(payload.delivery_address.lng)
+    except (KeyError, TypeError, ValueError) as exc:
+        raise UnprocessableEntityError("Valid restaurant and delivery coordinates are required.") from exc
+
+    if not all(math.isfinite(v) for v in (rest_lat, rest_lng, cust_lat, cust_lng)):
+        raise UnprocessableEntityError("Valid finite delivery coordinates are required.")
+
+    dist_km = _haversine_km(rest_lat, rest_lng, cust_lat, cust_lng)
+    radius_km = Decimal(str(meta.get("delivery_radius_km", 10)))
+    if radius_km > 0 and Decimal(str(round(dist_km, 3))) > radius_km:
+        raise UnprocessableEntityError(
+            f"Delivery address is {dist_km:.1f} km away, outside the {radius_km:g} km delivery radius."
+        )
+
+    packing_fee = Decimal(str(meta.get("packing_fee", 0)))
+    free_within_km = Decimal(str(meta.get("free_delivery_within_km", 0)))
+    if free_within_km > 0 and Decimal(str(round(dist_km, 3))) <= free_within_km:
+        delivery_fee = Decimal("0")
+    else:
+        delivery_fee = Decimal(str(current_app.config.get("DEFAULT_DELIVERY_FEE", "40")))
+
+    total_amount = subtotal + packing_fee + delivery_fee
+
+    free_item_threshold_raw = meta.get("free_item_threshold")
+    free_item_name = str(meta.get("free_item_name") or "").strip()
+    free_item: str | None = None
+    if free_item_threshold_raw is not None and free_item_name:
+        free_threshold = Decimal(str(free_item_threshold_raw))
+        if free_threshold > 0 and subtotal >= free_threshold:
+            free_item = free_item_name
+
     avg_prep = int(meta.get("avg_prep_mins", 20))
     eta_minutes = avg_prep + math.ceil(dist_km / 20.0 * 60.0) + 5
 
@@ -197,7 +224,7 @@ def create_order(
     now_iso = _utc_now_iso()
     order_id = f"ord_{uuid4().hex[:12]}"
 
-    # Notice: `rider_id` and `rider_name` are intentionally omitted until claimed.
+    # Notice: `rider_id`, `rider_name`, `free_item`, and review fields are omitted until applicable.
     order_record: dict[str, Any] = {
         "order_id": order_id,
         "customer_id": customer_id,
@@ -212,6 +239,7 @@ def create_order(
         "payment_method": payload.payment_method,
         "items": order_items,
         "subtotal": subtotal,
+        "packing_fee": packing_fee,
         "delivery_fee": delivery_fee,
         "total_amount": total_amount,
         "delivery_address": payload.delivery_address.model_dump(),
@@ -219,6 +247,8 @@ def create_order(
         "created_at": now_iso,
         "updated_at": now_iso,
     }
+    if free_item:
+        order_record["free_item"] = free_item
     if idempotency_key:
         order_record["idempotency_key"] = idempotency_key
 
@@ -373,3 +403,34 @@ def transition_order_status(
         ),
     )
     return {"order": updated}
+
+
+def review_order(
+    *,
+    order_id: str,
+    customer_id: str,
+    payload: ReviewOrderRequest,
+) -> dict[str, Any]:
+    """Allow the owning customer to review a DELIVERED order exactly once."""
+    order = order_repository.get_by_id(order_id)
+    if order is None:
+        raise NotFoundError("Order not found.")
+    if order.get("customer_id") != customer_id:
+        raise AuthorizationError("Only the customer who placed this order can review it.")
+    if order.get("status") != "DELIVERED":
+        raise ConflictError("Only DELIVERED orders can be reviewed.")
+    if order.get("reviewed_at"):
+        raise ConflictError("This order has already been reviewed.")
+
+    now_iso = _utc_now_iso()
+    updated_order = order_repository.submit_review(
+        order_id=order_id,
+        customer_id=customer_id,
+        rating=payload.rating,
+        comment=payload.comment,
+        reviewed_at=now_iso,
+    )
+    restaurant_rating = restaurant_repository.record_rating(
+        str(order["restaurant_id"]), payload.rating
+    )
+    return {"order": updated_order, "restaurant_rating": restaurant_rating}

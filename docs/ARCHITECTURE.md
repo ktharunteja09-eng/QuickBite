@@ -14,7 +14,7 @@ This document defines the production-grade, **scale-ready** architecture for a m
 | **Backend API** | Python 3.11, Flask (App Factory + Blueprints), Gunicorn, Pydantic v2 | Runs with `-w 1 -k geventwebsocket.gunicorn.workers.GeventWebSocketWorker` and early `gevent.monkey.patch_all()`. Argon2 password hashing is offloaded to `gevent.get_hub().threadpool.spawn()` so logins never stall WebSocket heartbeats. |
 | **Real-Time & State** | Flask-SocketIO + Redis (`--appendonly yes`, `--maxmemory 128mb --maxmemory-policy noeviction` with Docker volume) | Redis handles SocketIO `message_queue`, API rate-limiting (`flask-limiter`), persistent JWT blocklists, and high-frequency Rider GPS coordinates (avoiding 5x DynamoDB write amplification). |
 | **Primary Database** | Amazon DynamoDB (On-Demand + PITR enabled) | Serverless NoSQL with zero table scans, targeted GSI projections, atomic `ConditionExpression` transitions, and `Decimal` numeric serialization. |
-| **Notifications** | Amazon SNS (Standard Topic) | Publishes order lifecycle events asynchronously. **India (`+91`) Reality:** Direct SMS requires TRAI DLT registration and new AWS accounts start in the SMS Sandbox. For live demos, SNS publishes to pre-verified team emails/SMS numbers; **Amazon SES** is documented as the production path for transactional customer emails. |
+| **Notifications** | Amazon SNS (Standard Topic — Email only) + In-App + Kitchen Chime | Publishes structured JSON order lifecycle events to email subscriptions via SNS. **Explicitly NO SMS.** In-app real-time updates flow over Socket.IO, and `order:created` triggers a Web Audio chime on the Kitchen Dashboard. |
 | **Media Storage** | Amazon S3 (Block Public Access ON) | Restaurant dish photos uploaded directly via **Presigned POST** (enforcing `image/*` content type and `<= 5 MB` size limit) with bucket CORS configured; served via **Presigned GET** URLs (or CloudFront OAC). |
 | **Identity & Secrets** | AWS IAM Instance Profile + AWS SSM Parameter Store + JWT | Zero static AWS keys. EC2 IMDSv2 configured with **`HttpPutResponseHopLimit=2`** so Boto3 inside Docker containers can assume the instance role. `JWT_SECRET_KEY` fetched from SSM (`SecureString`). |
 | **Observability** | Amazon CloudWatch (Logs, Metrics, Alarms) + Locust | Structured JSON logs, CloudWatch Agent for EC2 memory metrics, and Locust load testing run from a **separate client machine** (never on the EC2 host). |
@@ -50,7 +50,7 @@ This document defines the production-grade, **scale-ready** architecture for a m
          ▼                              ▼                              ▼
 [ Amazon DynamoDB ]             [ Amazon SNS ]               [ S3 / SSM / CloudWatch ]
  - Users (+ email-index)         - OrderEventsTopic           - Presigned POST/GET S3
- - Restaurants (PK/SK + GSIs)    - Sandbox Verified Alerts    - SSM SecureString
+ - Restaurants (PK/SK + GSIs)    - Email Alerts Only (No SMS) - SSM SecureString
  - Orders (+ 4 Lean GSIs)                                     - JSON Logs & Alarms
 ```
 
@@ -64,14 +64,16 @@ This document defines the production-grade, **scale-ready** architecture for a m
 [ Users (RESTAURANT) ] 1 ──── * [ Restaurants (META) ] 1 ──── * [ Menu Items (ITEM#) ]
 ```
 - **1-to-Many:** One `RESTAURANT` owner can manage one or more `Restaurants`. One `Restaurant` contains many `Menu Items` (co-located under the same partition key).
-- **Order Snapshot:** Each `Order` stores immutable snapshots of ordered item prices/names plus denormalized `owner_id` so ownership checks never require an extra `GetItem`.
+- **Order Snapshot:** Each `Order` stores immutable snapshots of ordered item prices/names plus denormalized `owner_id` so ownership checks never require an extra `GetItem`. Server enforces `delivery_radius_km` via Haversine (`422` when out of range), computes `packing_fee`, `delivery_fee`, `free_item`, and `total_amount` from restaurant `META`.
+- **Reviews & Ratings:** After `DELIVERED`, the owning `CUSTOMER` may call `POST /api/v1/orders/:id/review` exactly once (`attribute_not_exists(reviewed_at)` conditional write, `409` on duplicate). Restaurant `META` atomically increments `rating_sum` and `rating_count` and stores the rounded running average `rating`.
+- **Seeding vs. Production Import:** `infra/seed_db.py` is strictly dev/local-only (never run during production startup or deploy). Real restaurants are onboarded through the owner-authenticated HTTP importer `infra/import_restaurant.py` (supports `--local-images` when `APP_ENV=development`; production `image_key` stays strictly under `menu/<restaurant_id>/`).
 
 ---
 
 ## 4. IAM Security & AWS Academy Fallback (Objectives 2 & 5)
 
 ### Resource Naming & Runtime Environment Variables
-All AWS resource names derive from lowercase `RESOURCE_PREFIX` (default: `foodapp`), and display branding derives from `APP_NAME` / `VITE_APP_NAME`:
+All AWS resource names derive from lowercase `RESOURCE_PREFIX` (default: `quickbite`), and display branding derives from `APP_NAME` / `VITE_APP_NAME` (default: `QuickBite`):
 - **Environment Mode:** `APP_ENV` (`development` | `production` | `testing`) — replaces deprecated `FLASK_ENV`.
 - **DynamoDB Tables:** `{RESOURCE_PREFIX}-users`, `{RESOURCE_PREFIX}-restaurants`, `{RESOURCE_PREFIX}-orders` (with optional `DYNAMODB_*_TABLE` overrides).
 - **S3 Bucket:** `{RESOURCE_PREFIX}-media-<account>` (presigned access scoped strictly to `menu/*`).

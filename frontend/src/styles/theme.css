@@ -1,18 +1,110 @@
 /* Single-file semantic theme tokens — edit values here to rebrand globally. */
 :root {
+  /* Brand */
   --brand-primary: #D95F0E;
   --brand-primary-hover: #B84D09;
   --brand-tint: #FBECE1;
+  --brand-border: #F6D4BC;
 
+  /* Surfaces & Borders */
   --bg-page: #F9F7F4;
   --bg-hero: #F1EBE3;
   --bg-card: #FFFFFF;
   --border-subtle: #E8E1D9;
 
+  /* Typography & Semantics */
   --text-primary: #231D19;
   --text-muted: #6E655E;
   --star-rating: #E67E22;
-
   --veg: #15803D;
   --non-veg: #B91C1C;
+
+  /* Festive / Holiday tokens (active primarily under [data-theme="christmas"]) */
+  --accent-festive: #9F1239;
+  --gold-decorative: #C99A2E;
+  --banner-start: #14532D;
+  --banner-end: #231D19;
+  --snow-particle: #CBD5E1;
+
+  /* Hero & Monogram Gradient Tokens */
+  --hero-start: #231D19;
+  --hero-end: #8C3B08;
+  --snow-core: #FFFFFF;
+  --snow-halo: rgba(100, 116, 139, 0.55);
+  --mobile-header-bg: linear-gradient(180deg, rgba(255, 250, 244, 0.98) 0%, rgba(255, 255, 255, 0.96) 100%);
+  --mobile-header-border: rgba(217, 95, 14, 0.22);
+  --mobile-header-text: #231D19;
+  --mobile-pill-bg: #FFFFFF;
+  --mobile-pill-border: #E8E1D9;
+  --mobile-search-bg: #FFFFFF;
+  --mobile-hero-scrim: linear-gradient(90deg, rgba(28, 18, 13, 0.96) 0%, rgba(44, 24, 15, 0.86) 56%, rgba(44, 24, 15, 0.22) 100%);
+  --mobile-nav-bg: rgba(255, 252, 248, 0.94);
+  --mobile-nav-border: rgba(217, 95, 14, 0.18);
+  --mobile-nav-text: #6E655E;
+  --mobile-nav-active: #D95F0E;
+  --mobile-nav-active-bg: rgba(217, 95, 14, 0.12);
+  --mono-0-start: #B84D09;
+  --mono-0-end: #3A2214;
+  --mono-1-start: #1E5A3C;
+  --mono-1-end: #172B24;
+  --mono-2-start: #7F1D1D;
+  --mono-2-end: #2E1818;
+  --mono-3-start: #1D4E6E;
+  --mono-3-end: #16232E;
+  --mono-4-start: #6B4423;
+  --mono-4-end: #231D19;
+
+  /* Footer Charcoal Tokens */
+  --footer-bg: #1B1714;
+  --footer-text: #F5F1EC;
+  --footer-muted: #B6ADA5;
+  --footer-border: #2F2823;
+
+  /* Radii */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-pill: 9999px;
+
+  /* Shadows */
+  --shadow-card: 0 1px 3px rgba(35, 29, 25, 0.06), 0 1px 2px rgba(35, 29, 25, 0.04);
+  --shadow-card-hover: 0 14px 30px -8px rgba(35, 29, 25, 0.12), 0 4px 10px -4px rgba(35, 29, 25, 0.05);
+  --shadow-float: 0 18px 40px -12px rgba(35, 29, 25, 0.18), 0 4px 12px -4px rgba(35, 29, 25, 0.06);
+}
+
+/* Toggleable Christmas theme (auto-on Dec 1 – Jan 1, user-overridable in navbar). */
+[data-theme="christmas"] {
+  --brand-primary: #166534;
+  --brand-primary-hover: #14532D;
+  --brand-tint: #EBF4EE;
+  --brand-border: #BDD9C5;
+
+  --bg-page: #F6F8F6;
+  --bg-hero: #EDF2EE;
+  --border-subtle: #DCE3DC;
+
+  --accent-festive: #9F1239;
+  --gold-decorative: #C99A2E;
+  --banner-start: #14532D;
+  --banner-end: #231D19;
+  --snow-particle: #B8C7D9;
+  --snow-core: #FFFFFF;
+  --snow-halo: rgba(71, 85, 105, 0.6);
+  --hero-start: #14532D;
+  --hero-end: #231D19;
+  --mobile-header-bg: linear-gradient(135deg, #133923 0%, #1C2B22 100%);
+  --mobile-header-border: rgba(201, 154, 46, 0.48);
+  --mobile-header-text: #FFFFFF;
+  --mobile-pill-bg: rgba(255, 255, 255, 0.14);
+  --mobile-pill-border: rgba(255, 255, 255, 0.26);
+  --mobile-search-bg: rgba(246, 250, 247, 0.95);
+  --mobile-hero-scrim: linear-gradient(90deg, rgba(13, 36, 22, 0.96) 0%, rgba(18, 46, 29, 0.85) 56%, rgba(18, 46, 29, 0.22) 100%);
+  --mobile-nav-bg: rgba(17, 36, 25, 0.94);
+  --mobile-nav-border: rgba(201, 154, 46, 0.38);
+  --mobile-nav-text: rgba(245, 241, 236, 0.72);
+  --mobile-nav-active: #E5B54F;
+  --mobile-nav-active-bg: rgba(201, 154, 46, 0.18);
+  --footer-bg: #131F18;
+  --footer-border: #22352A;
 }

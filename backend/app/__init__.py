@@ -22,6 +22,7 @@ from app.routes.delivery import delivery_bp
 from app.routes.health import health_bp
 from app.routes.orders import orders_bp
 from app.routes.restaurants import restaurants_bp
+from app.routes.search import search_bp
 
 _STATUS_ERROR_CODES: dict[int, str] = {
     400: "BAD_REQUEST",
@@ -200,6 +201,7 @@ def create_app(config_object: type[Config] | str | None = None) -> Flask:
     app.register_blueprint(restaurants_bp)
     app.register_blueprint(orders_bp)
     app.register_blueprint(delivery_bp)
+    app.register_blueprint(search_bp)
 
     app.logger.info("Application initialized (env=%s).", app.config.get("APP_ENV"))
     return app

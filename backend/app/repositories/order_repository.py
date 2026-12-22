@@ -221,5 +221,54 @@ class OrderRepository:
 
         return from_decimal(response["Attributes"])
 
+    def submit_review(
+        self,
+        *,
+        order_id: str,
+        customer_id: str,
+        rating: int,
+        comment: str | None,
+        reviewed_at: str,
+    ) -> dict[str, Any]:
+        """Conditionally record a single review per DELIVERED order (409 on duplicate)."""
+        set_clauses = [
+            "review_rating = :rating",
+            "reviewed_at = :reviewed_at",
+            "updated_at = :reviewed_at",
+        ]
+        values: dict[str, Any] = {
+            ":delivered": "DELIVERED",
+            ":cid": customer_id,
+            ":rating": rating,
+            ":reviewed_at": reviewed_at,
+        }
+        if comment:
+            set_clauses.append("review_comment = :comment")
+            values[":comment"] = comment
+
+        try:
+            response = get_orders_table().update_item(
+                Key={"order_id": order_id},
+                UpdateExpression="SET " + ", ".join(set_clauses),
+                ConditionExpression=(
+                    "#st = :delivered AND customer_id = :cid AND attribute_not_exists(reviewed_at)"
+                ),
+                ExpressionAttributeNames={"#st": "status"},
+                ExpressionAttributeValues=to_decimal(values),
+                ReturnValues="ALL_NEW",
+            )
+        except ClientError as exc:
+            if exc.response.get("Error", {}).get("Code") == "ConditionalCheckFailedException":
+                raise ConflictError(
+                    "Order cannot be reviewed (must be DELIVERED and reviewed only once)."
+                ) from exc
+            current_app.logger.error("Orders submit_review failed: %s", type(exc).__name__)
+            raise ServiceUnavailableError("Database temporarily unavailable.") from exc
+        except BotoCoreError as exc:
+            current_app.logger.error("Orders submit_review failed: %s", type(exc).__name__)
+            raise ServiceUnavailableError("Database temporarily unavailable.") from exc
+
+        return from_decimal(response["Attributes"])
+
 
 order_repository = OrderRepository()

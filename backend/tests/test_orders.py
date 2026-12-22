@@ -68,6 +68,35 @@ class FakeRestaurantsTable:
         rows = [dict(v) for (r, _), v in self.items.items() if r == rid]
         return {"Items": rows}
 
+    def update_item(
+        self,
+        Key: dict[str, Any],
+        UpdateExpression: str,
+        ExpressionAttributeValues: dict[str, Any],
+        ConditionExpression: str = "",
+        ReturnValues: str = "NONE",
+    ) -> dict[str, Any]:
+        pk = (Key["restaurant_id"], Key["entity_key"])
+        record = self.items.get(pk)
+        if record is None:
+            raise ClientError(
+                {"Error": {"Code": "ConditionalCheckFailedException", "Message": "Missing"}},
+                "UpdateItem",
+            )
+        updated = dict(record)
+        if UpdateExpression.startswith("ADD "):
+            for clause in UpdateExpression[4:].split(","):
+                attr, token = clause.strip().split(" ")
+                updated[attr] = Decimal(str(updated.get(attr, 0))) + Decimal(
+                    str(ExpressionAttributeValues[token])
+                )
+        elif UpdateExpression.startswith("SET "):
+            for clause in UpdateExpression[4:].split(","):
+                lhs, rhs = [p.strip() for p in clause.split("=", 1)]
+                updated[lhs] = ExpressionAttributeValues[rhs]
+        self.items[pk] = updated
+        return {"Attributes": dict(updated)} if ReturnValues == "ALL_NEW" else {}
+
 
 class FakeOrdersTable:
     """In-memory Orders table stub enforcing ConditionExpression and Decimal-only writes."""
@@ -113,6 +142,9 @@ class FakeOrdersTable:
             cond = raw_cond.strip()
             if cond == "attribute_not_exists(rider_id)":
                 if "rider_id" in record:
+                    raise self._cond_failed("UpdateItem")
+            elif cond == "attribute_not_exists(reviewed_at)":
+                if "reviewed_at" in record:
                     raise self._cond_failed("UpdateItem")
             elif "=" in cond:
                 lhs, rhs = [p.strip() for p in cond.split("=", 1)]
@@ -194,6 +226,7 @@ class FakeSNSClient:
         TopicArn: str,
         Message: str,
         MessageAttributes: dict[str, Any],
+        Subject: str = "",
     ) -> dict[str, Any]:
         if self.fail:
             raise ClientError(
@@ -203,6 +236,7 @@ class FakeSNSClient:
         self.published.append(
             {
                 "TopicArn": TopicArn,
+                "Subject": Subject,
                 "Message": json.loads(Message),
                 "MessageAttributes": MessageAttributes,
             }
@@ -211,7 +245,7 @@ class FakeSNSClient:
 
 
 class OrderTestConfig(TestingConfig):
-    SNS_ORDER_EVENTS_TOPIC_ARN = "arn:aws:sns:ap-south-2:123456789012:foodapp-order-events"
+    SNS_ORDER_EVENTS_TOPIC_ARN = "arn:aws:sns:ap-south-2:123456789012:quickbite-order-events"
     DEFAULT_DELIVERY_FEE = "40"
 
 
@@ -249,6 +283,12 @@ def env():
             "name": "Spice Route Biryani",
             "is_open": "OPEN",
             "avg_prep_mins": 20,
+            "delivery_radius_km": Decimal("10"),
+            "packing_fee": Decimal("0"),
+            "free_delivery_within_km": Decimal("0"),
+            "rating": Decimal("0"),
+            "rating_count": Decimal("0"),
+            "rating_sum": Decimal("0"),
             "location": {"address": "45 Jubilee Plaza", "lat": Decimal("17.4123"), "lng": Decimal("78.4482")},
         },
         ("rst_open", "ITEM#itm_1"): {
@@ -502,3 +542,192 @@ def test_sns_skip_when_unset_and_non_fatal_on_error(env) -> None:
     )
     assert resp.status_code == 200
     assert orders.items[order_id]["status"] == "CONFIRMED"
+
+
+def test_pricing_fees_free_item_and_haversine_radius_422(env) -> None:
+    app, client, orders, sns = env
+    rst_table = app.extensions["aws"]["restaurants_table"]
+    rst_table.items[("rst_open", "META")].update(
+        {
+            "delivery_radius_km": Decimal("5"),
+            "packing_fee": Decimal("15"),
+            "free_delivery_within_km": Decimal("2"),
+            "free_item_threshold": Decimal("500"),
+            "free_item_name": "Gulab Jamun (2 pcs)",
+        }
+    )
+
+    # Beyond 5km delivery radius -> 422
+    too_far = _place_order(
+        client, app, delivery_address={"street": "Far Away", "lat": 17.55, "lng": 78.6}
+    )
+    assert too_far.status_code == 422
+    assert too_far.get_json()["error"]["code"] == "UNPROCESSABLE_ENTITY"
+
+    # Missing coordinates -> 422
+    missing_coords = _place_order(client, app, delivery_address={"street": "No Coords"})
+    assert missing_coords.status_code == 422
+
+    # Within 2km & subtotal >= 500 -> delivery_fee=0, packing_fee=15, free_item granted
+    near = _place_order(
+        client, app, delivery_address={"street": "Next Door", "lat": 17.413, "lng": 78.449}
+    )
+    assert near.status_code == 201
+    order = near.get_json()["order"]
+    assert order["subtotal"] == 561
+    assert order["packing_fee"] == 15
+    assert order["delivery_fee"] == 0
+    assert order["total_amount"] == 576
+    assert order["free_item"] == "Gulab Jamun (2 pcs)"
+    assert sns.published[-1]["Message"]["channel"] == "email"
+
+    # Below free_item_threshold & >2km but <=5km -> standard delivery fee & free_item omitted
+    far_enough = _place_order(
+        client,
+        app,
+        delivery_address={"street": "3.5km Away", "lat": 17.442, "lng": 78.458},
+        items=[{"item_id": "itm_1", "quantity": 1}],
+    )
+    assert far_enough.status_code == 201
+    order2 = far_enough.get_json()["order"]
+    assert order2["delivery_fee"] == 40
+    assert order2["packing_fee"] == 15
+    assert order2["total_amount"] == 335.5
+    assert "free_item" not in orders.items[order2["order_id"]]
+
+
+def test_order_review_lifecycle_uniqueness_and_running_average(env) -> None:
+    app, client, _, _ = env
+    rst_table = app.extensions["aws"]["restaurants_table"]
+
+    order_id = _place_order(client, app).get_json()["order"]["order_id"]
+
+    # Cannot review before DELIVERED (409)
+    assert (
+        client.post(
+            f"/api/v1/orders/{order_id}/review",
+            json={"rating": 5},
+            headers=_auth_header(app, "usr_c1", "CUSTOMER"),
+        ).status_code
+        == 409
+    )
+
+    # Advance to DELIVERED
+    for st in ("CONFIRMED", "PREPARING", "READY_FOR_PICKUP"):
+        client.patch(
+            f"/api/v1/orders/{order_id}/status",
+            json={"status": st},
+            headers=_auth_header(app, "usr_o1", "RESTAURANT"),
+        )
+    client.post(f"/api/v1/orders/{order_id}/claim", headers=_auth_header(app, "usr_r1", "RIDER"))
+    client.post(f"/api/v1/orders/{order_id}/pickup", headers=_auth_header(app, "usr_r1", "RIDER"))
+    client.post(f"/api/v1/orders/{order_id}/complete", headers=_auth_header(app, "usr_r1", "RIDER"))
+
+    # Another customer cannot review (403)
+    assert (
+        client.post(
+            f"/api/v1/orders/{order_id}/review",
+            json={"rating": 1},
+            headers=_auth_header(app, "usr_c2", "CUSTOMER"),
+        ).status_code
+        == 403
+    )
+
+    # Valid review succeeds (201) and updates running average atomically
+    rev1 = client.post(
+        f"/api/v1/orders/{order_id}/review",
+        json={"rating": 5, "comment": "Delicious and hot!"},
+        headers=_auth_header(app, "usr_c1", "CUSTOMER"),
+    )
+    assert rev1.status_code == 201
+    assert rev1.get_json()["restaurant_rating"] == {"rating": 5, "rating_count": 1}
+
+    # Duplicate review rejected (409)
+    dup = client.post(
+        f"/api/v1/orders/{order_id}/review",
+        json={"rating": 2},
+        headers=_auth_header(app, "usr_c1", "CUSTOMER"),
+    )
+    assert dup.status_code == 409
+
+    # Second delivered order rated 4 -> average = 4.5, count = 2
+    order2 = _place_order(client, app).get_json()["order"]["order_id"]
+    for st in ("CONFIRMED", "PREPARING", "READY_FOR_PICKUP"):
+        client.patch(
+            f"/api/v1/orders/{order2}/status",
+            json={"status": st},
+            headers=_auth_header(app, "usr_o1", "RESTAURANT"),
+        )
+    client.post(f"/api/v1/orders/{order2}/claim", headers=_auth_header(app, "usr_r1", "RIDER"))
+    client.post(f"/api/v1/orders/{order2}/pickup", headers=_auth_header(app, "usr_r1", "RIDER"))
+    client.post(f"/api/v1/orders/{order2}/complete", headers=_auth_header(app, "usr_r1", "RIDER"))
+
+    rev2 = client.post(
+        f"/api/v1/orders/{order2}/review",
+        json={"rating": 4},
+        headers=_auth_header(app, "usr_c1", "CUSTOMER"),
+    )
+    assert rev2.status_code == 201
+    assert rev2.get_json()["restaurant_rating"] == {"rating": 4.5, "rating_count": 2}
+    assert rst_table.items[("rst_open", "META")]["rating"] == Decimal("4.5")
+
+    # Public detail response hides internal `rating_sum`
+    detail = client.get("/api/v1/restaurants/rst_open").get_json()["restaurant"]
+    assert "rating_sum" not in detail
+    assert detail["rating"] == 4.5
+    assert detail["rating_count"] == 2
+
+
+def test_partner_orders_limit_60_and_delivery_contract_routes(env):
+    app, client, _, _ = env
+    order_id = _place_order(client, app).get_json()["order"]["order_id"]
+
+    # DashboardPage requests up to 100 orders; limit=60 must succeed cleanly
+    owner_list = client.get(
+        "/api/v1/orders/restaurant/rst_open?limit=60",
+        headers=_auth_header(app, "usr_o1", "RESTAURANT"),
+    )
+    assert owner_list.status_code == 200
+    assert any(o["order_id"] == order_id for o in owner_list.get_json()["items"])
+    assert (
+        client.get(
+            "/api/v1/orders/restaurant/rst_open?limit=101",
+            headers=_auth_header(app, "usr_o1", "RESTAURANT"),
+        ).status_code
+        == 400
+    )
+
+    # Move through kitchen to READY_FOR_PICKUP
+    for st in ("CONFIRMED", "PREPARING", "READY_FOR_PICKUP"):
+        assert (
+            client.patch(
+                f"/api/v1/orders/{order_id}/status",
+                json={"status": st},
+                headers=_auth_header(app, "usr_o1", "RESTAURANT"),
+            ).status_code
+            == 200
+        )
+
+    # Verify /api/v1/delivery/* documented routes end-to-end
+    rider1 = _auth_header(app, "usr_r1", "RIDER")
+    rider2 = _auth_header(app, "usr_r2", "RIDER")
+
+    avail = client.get("/api/v1/delivery/available", headers=rider1)
+    assert avail.status_code == 200
+    assert any(o["order_id"] == order_id for o in avail.get_json()["items"])
+
+    assert client.post(f"/api/v1/delivery/{order_id}/claim", headers=rider1).status_code == 200
+    assert client.post(f"/api/v1/delivery/{order_id}/claim", headers=rider2).status_code == 409
+
+    my_deliveries = client.get("/api/v1/delivery/my", headers=rider1)
+    assert my_deliveries.status_code == 200
+    assert any(o["order_id"] == order_id for o in my_deliveries.get_json()["items"])
+
+    assert client.post(f"/api/v1/delivery/{order_id}/pickup", headers=rider1).status_code == 200
+    assert client.post(f"/api/v1/delivery/{order_id}/complete", headers=rider1).status_code == 200
+    assert (
+        client.get(
+            f"/api/v1/orders/{order_id}", headers=_auth_header(app, "usr_c1", "CUSTOMER")
+        ).get_json()["order"]["status"]
+        == "DELIVERED"
+    )

@@ -36,13 +36,14 @@
 
 | Method | Endpoint | Auth / Role | Description |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/restaurants` | Public | Queries `status-rating-index` (`is_open="OPEN"`), sorted by rating desc. Paginated. |
+| `GET` | `/restaurants` | Public | Queries `status-rating-index` (`is_open="OPEN"`), sorted by rating desc. Paginated. Includes derived summary fields when available: `min_price`, `is_pure_veg`, `item_count`, `featured_items` (up to 3 items with resolved `image_url`). |
+| `GET` | `/search?q=<term>` | Public | Zero-scan search over active (`OPEN`) kitchens and their menus returning `{ "query", "restaurants": [...], "dishes": [...] }` where each dish includes `restaurant_id`, `restaurant_name`, `avg_prep_mins`, `item_id`, `name`, `price`, `is_veg`, `category`, `tags`, `is_available`, `image_key`, `image_url`. |
 | `GET` | `/restaurants/mine` | `RESTAURANT` | Queries `owner-index` for all restaurants owned by `current_user`. |
 | `GET` | `/restaurants/:id` | Public | Single `Query` on `Restaurants` base table returning `META` + all `ITEM#` records (with presigned GET image URLs). |
-| `POST` | `/restaurants` | `RESTAURANT` | Creates a new restaurant `META` record. |
-| `PATCH` | `/restaurants/:id` | `RESTAURANT` (Owner) | Updates `is_open`, `avg_prep_mins`, or profile details. |
-| `POST` | `/restaurants/:id/menu` | `RESTAURANT` (Owner) | Adds a new `ITEM#<uuid>` record. |
-| `PATCH` | `/restaurants/:id/menu/:item_id` | `RESTAURANT` (Owner) | Atomically updates price, availability, or details of one `ITEM#`. |
+| `POST` | `/restaurants` | `RESTAURANT` | Creates a new restaurant `META` record. Accepts optional `delivery_radius_km` (default `10`), `packing_fee` (default `0`), `free_delivery_within_km` (default `0`), `free_item_threshold`, `free_item_name`, `opens_at`, `closes_at`. Initializes `rating=0`, `rating_count=0`, `rating_sum=0`. |
+| `PATCH` | `/restaurants/:id` | `RESTAURANT` (Owner) | Updates `is_open`, `avg_prep_mins`, delivery/fee/promo/hours config, or profile details. |
+| `POST` | `/restaurants/:id/menu` | `RESTAURANT` (Owner) | Adds a new `ITEM#<id>` record (accepts optional deterministic `item_id` and `tags: string[]`). |
+| `PATCH` | `/restaurants/:id/menu/:item_id` | `RESTAURANT` (Owner) | Atomically updates price, availability, `tags`, or details of one `ITEM#`. |
 | `DELETE` | `/restaurants/:id/menu/:item_id` | `RESTAURANT` (Owner) | Deletes `ITEM#<item_id>` from DynamoDB. |
 | `POST` | `/restaurants/:id/upload-url` | `RESTAURANT` (Owner) | Returns an S3 **Presigned POST** payload restricted to `menu/:id/*`, `image/*`, max `5 MB`. |
 
@@ -54,8 +55,14 @@
 - **Headers:** `Idempotency-Key: <client-uuid>` (prevents duplicate orders on double-click; cached in Redis for 10 mins).
 - **Server Validations:**
   1. Verifies restaurant `is_open == "OPEN"`.
-  2. Verifies every requested `item_id` exists and `is_available == true`, calculating totals server-side from DynamoDB prices (never trusting client totals).
-  3. Computes `eta_minutes = restaurant.avg_prep_mins + ceil(haversine_km(rest, cust) / 20 * 60) + 5`.
+  2. Verifies delivery coordinates are valid and within `restaurant.delivery_radius_km` via Haversine distance (returns **`422 Unprocessable Entity`** if missing/invalid or out of radius).
+  3. Verifies every requested `item_id` exists and `is_available == true`, calculating totals server-side from DynamoDB prices (never trusting client totals):
+     - `subtotal = sum(unit_price * quantity)`
+     - `packing_fee = restaurant.packing_fee` (default `0`)
+     - `delivery_fee = 0` if `free_delivery_within_km > 0` and `distance_km <= free_delivery_within_km`, else configured `DEFAULT_DELIVERY_FEE`
+     - `free_item = restaurant.free_item_name` if `free_item_threshold > 0` and `subtotal >= free_item_threshold` (omitted otherwise)
+     - `total_amount = subtotal + packing_fee + delivery_fee`
+  4. Computes `eta_minutes = restaurant.avg_prep_mins + ceil(haversine_km(rest, cust) / 20 * 60) + 5`.
 - **Request Body:**
 ```json
 {
@@ -74,6 +81,15 @@
 | `GET` | `/orders/:id` | Owner (`CUSTOMER`, `RESTAURANT`, or assigned `RIDER`) | Base table `GetItem` + live `rider_location` merged from Redis. |
 | `GET` | `/orders/restaurant/:id` | `RESTAURANT` (Owner) | Queries `restaurant-orders-index` filtered by `?status=PLACED` (active queue) or all. |
 | `PATCH` | `/orders/:id/status` | `RESTAURANT` / `CUSTOMER` | Enforces strict FSM (`CONFIRMED`, `REJECTED`, `CANCELLED`, `PREPARING`, `READY_FOR_PICKUP`) with atomic `ConditionExpression`. |
+| `POST` | `/orders/:id/review` | `CUSTOMER` (Owner) | Submits a 1–5 star rating (and optional `comment`) after `DELIVERED`. Conditionally enforced once per order (`409 Conflict` if already reviewed or not `DELIVERED`). Atomically updates restaurant `rating_sum`, `rating_count`, and running average `rating`. |
+
+### Notifications Policy
+- Order lifecycle notifications use **Email via Amazon SNS** (`OrderEventsTopic`, non-fatal when unset or failing), **in-app Socket.IO events**, and a **kitchen audio chime** on `order:created`. **Explicitly NO SMS.**
+
+### Seeding vs. Owner HTTP Import
+- `infra/seed_db.py` is strictly dev/local-only (never executed in production).
+- Real restaurants are imported via `infra/import_restaurant.py` using owner-authenticated HTTP API calls and presigned POST image uploads (`--dry-run` validates locally with zero HTTP calls; `--local-images` is permitted only when `APP_ENV=development`; files with `"dev_only": true` are refused outside `development` / `testing`). Production `image_key` / `cover_image_key` validation strictly requires the `menu/<restaurant_id>/` prefix.
+- For one-command local Windows development, run `.\infra\dev-setup.ps1` (registers a fake dev-only owner and imports `infra/data/vaibhav-grand/vaibhav-grand.dev.json` via HTTP). Never run it against production.
 
 ---
 

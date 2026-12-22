@@ -1,5 +1,15 @@
 import { useEffect, useRef } from "react";
 import L from "leaflet";
+import {
+  MapContainer,
+  Marker,
+  Polyline,
+  TileLayer,
+  Tooltip,
+  useMap,
+  useMapEvents,
+} from "react-leaflet";
+import { DEFAULT_CITY } from "../config";
 
 interface Point {
   lat: number;
@@ -17,18 +27,139 @@ interface LiveMapProps {
   className?: string;
 }
 
-function pinIcon(color: string, emoji: string) {
+function pinIcon(variantClass: string, label: string) {
   return L.divIcon({
     className: "custom-map-pin",
-    html: `<div style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9999px;background:${color};color:#fff;font-size:13px;font-weight:700;border:2px solid #fff;box-shadow:0 2px 8px rgba(35,29,25,0.28);">${emoji}</div>`,
-    iconSize: [32, 32],
-    iconAnchor: [16, 16],
+    html: `<div class="map-pin ${variantClass}">${label}</div>`,
+    iconSize: [34, 34],
+    iconAnchor: [17, 17],
   });
 }
 
-const RESTAURANT_ICON = pinIcon("#D95F0E", "R");
-const DROP_ICON = pinIcon("#15803D", "H");
-const RIDER_ICON = pinIcon("#2563EB", "M");
+const RESTAURANT_ICON = pinIcon("map-pin-restaurant", "R");
+const DROP_ICON = pinIcon("map-pin-drop", "H");
+const RIDER_ICON = pinIcon("map-pin-rider", "M");
+
+function prefersReducedMotion(): boolean {
+  if (typeof window === "undefined" || !window.matchMedia) return false;
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function MapClickPicker({
+  onSelectLocation,
+}: {
+  onSelectLocation?: (lat: number, lng: number) => void;
+}) {
+  useMapEvents({
+    click(event) {
+      if (!onSelectLocation) return;
+      onSelectLocation(
+        Number(event.latlng.lat.toFixed(6)),
+        Number(event.latlng.lng.toFixed(6)),
+      );
+    },
+  });
+  return null;
+}
+
+function BoundsController({
+  restaurant,
+  destination,
+  rider,
+  fitKey,
+}: {
+  restaurant?: Point | null;
+  destination?: Point | null;
+  rider?: Point | null;
+  fitKey?: string | null;
+}) {
+  const map = useMap();
+  const lastFitKeyRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const pts: L.LatLngExpression[] = [];
+    if (restaurant) pts.push([restaurant.lat, restaurant.lng]);
+    if (destination) pts.push([destination.lat, destination.lng]);
+    if (rider) pts.push([rider.lat, rider.lng]);
+    if (pts.length === 0) return;
+
+    const key =
+      fitKey ??
+      `${restaurant ? `${restaurant.lat},${restaurant.lng}` : ""}|${
+        destination ? `${destination.lat},${destination.lng}` : ""
+      }`;
+
+    if (lastFitKeyRef.current !== key) {
+      if (pts.length >= 2) {
+        map.fitBounds(L.latLngBounds(pts), { padding: [44, 44], maxZoom: 15 });
+      } else {
+        map.setView(pts[0], 14);
+      }
+      lastFitKeyRef.current = key;
+    }
+  }, [map, restaurant, destination, rider, fitKey]);
+
+  return null;
+}
+
+function SmoothRiderMarker({ rider }: { rider: Point }) {
+  const markerRef = useRef<L.Marker | null>(null);
+  const posRef = useRef<{ lat: number; lng: number }>({ lat: rider.lat, lng: rider.lng });
+  const rafRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const marker = markerRef.current;
+    if (!marker) return;
+
+    if (rafRef.current !== null) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+
+    if (prefersReducedMotion()) {
+      marker.setLatLng([rider.lat, rider.lng]);
+      posRef.current = { lat: rider.lat, lng: rider.lng };
+      return;
+    }
+
+    const start = { ...posRef.current };
+    const end = { lat: rider.lat, lng: rider.lng };
+    const duration = 900;
+    const startTime = performance.now();
+
+    const animate = (now: number) => {
+      const t = Math.min((now - startTime) / duration, 1);
+      const eased = 1 - (1 - t) ** 3;
+      const lat = start.lat + (end.lat - start.lat) * eased;
+      const lng = start.lng + (end.lng - start.lng) * eased;
+      marker.setLatLng([lat, lng]);
+      posRef.current = { lat, lng };
+      if (t < 1) {
+        rafRef.current = window.requestAnimationFrame(animate);
+      } else {
+        rafRef.current = null;
+      }
+    };
+
+    rafRef.current = window.requestAnimationFrame(animate);
+    return () => {
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+    };
+  }, [rider.lat, rider.lng]);
+
+  return (
+    <Marker
+      ref={markerRef}
+      position={[posRef.current.lat, posRef.current.lng]}
+      icon={RIDER_ICON}
+    >
+      <Tooltip>{rider.label || "Rider"}</Tooltip>
+    </Marker>
+  );
+}
 
 export function LiveMap({
   restaurant,
@@ -38,151 +169,53 @@ export function LiveMap({
   onSelectLocation,
   className = "h-72 w-full",
 }: LiveMapProps) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const mapRef = useRef<L.Map | null>(null);
-  const markersRef = useRef<{
-    restaurant?: L.Marker;
-    destination?: L.Marker;
-    rider?: L.Marker;
-    route?: L.Polyline;
-  }>({});
-  const lastFitKeyRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    if (!containerRef.current || mapRef.current) return;
-    const center: [number, number] = destination
-      ? [destination.lat, destination.lng]
-      : restaurant
-        ? [restaurant.lat, restaurant.lng]
-        : [13.6288, 79.4192];
-
-    const map = L.map(containerRef.current, {
-      center,
-      zoom: 14,
-      zoomControl: true,
-    });
-
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap contributors",
-      maxZoom: 19,
-    }).addTo(map);
-
-    mapRef.current = map;
-
-    return () => {
-      map.remove();
-      mapRef.current = null;
-      markersRef.current = {};
-      lastFitKeyRef.current = null;
-    };
-  }, []);
-
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !onSelectLocation) return;
-
-    const handleClick = (event: L.LeafletMouseEvent) => {
-      onSelectLocation(
-        Number(event.latlng.lat.toFixed(6)),
-        Number(event.latlng.lng.toFixed(6)),
-      );
-    };
-    map.on("click", handleClick);
-    return () => {
-      map.off("click", handleClick);
-    };
-  }, [onSelectLocation]);
-
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
-
-    const refs = markersRef.current;
-    const boundsPoints: L.LatLngExpression[] = [];
-
-    if (restaurant) {
-      if (!refs.restaurant) {
-        refs.restaurant = L.marker([restaurant.lat, restaurant.lng], { icon: RESTAURANT_ICON })
-          .addTo(map)
-          .bindTooltip(restaurant.label || "Restaurant");
-      } else {
-        refs.restaurant.setLatLng([restaurant.lat, restaurant.lng]);
-        if (restaurant.label) refs.restaurant.setTooltipContent(restaurant.label);
-      }
-      boundsPoints.push([restaurant.lat, restaurant.lng]);
-    } else if (refs.restaurant) {
-      refs.restaurant.remove();
-      refs.restaurant = undefined;
-    }
-
-    if (destination) {
-      if (!refs.destination) {
-        refs.destination = L.marker([destination.lat, destination.lng], { icon: DROP_ICON })
-          .addTo(map)
-          .bindTooltip(destination.label || "Delivery pin");
-      } else {
-        refs.destination.setLatLng([destination.lat, destination.lng]);
-        if (destination.label) refs.destination.setTooltipContent(destination.label);
-      }
-      boundsPoints.push([destination.lat, destination.lng]);
-    } else if (refs.destination) {
-      refs.destination.remove();
-      refs.destination = undefined;
-    }
-
-    if (rider) {
-      if (!refs.rider) {
-        refs.rider = L.marker([rider.lat, rider.lng], { icon: RIDER_ICON })
-          .addTo(map)
-          .bindTooltip(rider.label || "Rider");
-      } else {
-        refs.rider.setLatLng([rider.lat, rider.lng]);
-      }
-      boundsPoints.push([rider.lat, rider.lng]);
-    } else if (refs.rider) {
-      refs.rider.remove();
-      refs.rider = undefined;
-    }
-
-    const linePoints: L.LatLngExpression[] = [];
-    if (restaurant) linePoints.push([restaurant.lat, restaurant.lng]);
-    if (rider) linePoints.push([rider.lat, rider.lng]);
-    if (destination) linePoints.push([destination.lat, destination.lng]);
-
-    if (linePoints.length >= 2) {
-      if (!refs.route) {
-        refs.route = L.polyline(linePoints, {
-          color: "#D95F0E",
-          weight: 3,
-          dashArray: "6 6",
-        }).addTo(map);
-      } else {
-        refs.route.setLatLngs(linePoints);
-      }
-    } else if (refs.route) {
-      refs.route.remove();
-      refs.route = undefined;
-    }
-
-    const computedKey =
-      fitKey ??
-      `${restaurant ? `${restaurant.lat},${restaurant.lng}` : ""}|${
-        destination ? `${destination.lat},${destination.lng}` : ""
-      }`;
-
-    if (boundsPoints.length > 0 && lastFitKeyRef.current !== computedKey) {
-      if (boundsPoints.length >= 2) {
-        map.fitBounds(L.latLngBounds(boundsPoints), { padding: [40, 40], maxZoom: 15 });
-      } else {
-        map.setView(boundsPoints[0], 14);
-      }
-      lastFitKeyRef.current = computedKey;
-    }
-  }, [restaurant, destination, rider, fitKey]);
+  const initialCenter: [number, number] = destination
+    ? [destination.lat, destination.lng]
+    : restaurant
+      ? [restaurant.lat, restaurant.lng]
+      : [DEFAULT_CITY.lat, DEFAULT_CITY.lng];
 
   return (
-    <div className={`overflow-hidden rounded-2xl border border-subtle ${className}`}>
-      <div ref={containerRef} className="h-full w-full" />
+    <div className={`map-tiles-muted overflow-hidden rounded-lg border border-subtle ${className}`}>
+      <MapContainer center={initialCenter} zoom={14} className="h-full w-full" scrollWheelZoom>
+        <TileLayer
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution="&copy; OpenStreetMap contributors"
+          maxZoom={19}
+        />
+
+        <MapClickPicker onSelectLocation={onSelectLocation} />
+        <BoundsController
+          restaurant={restaurant}
+          destination={destination}
+          rider={rider}
+          fitKey={fitKey}
+        />
+
+        {restaurant && (
+          <Marker position={[restaurant.lat, restaurant.lng]} icon={RESTAURANT_ICON}>
+            <Tooltip>{restaurant.label || "Pickup"}</Tooltip>
+          </Marker>
+        )}
+
+        {destination && (
+          <Marker position={[destination.lat, destination.lng]} icon={DROP_ICON}>
+            <Tooltip>{destination.label || "Drop-off"}</Tooltip>
+          </Marker>
+        )}
+
+        {rider && <SmoothRiderMarker rider={rider} />}
+
+        {restaurant && destination && (
+          <Polyline
+            positions={[
+              [restaurant.lat, restaurant.lng],
+              [destination.lat, destination.lng],
+            ]}
+            pathOptions={{ className: "map-route-line" }}
+          />
+        )}
+      </MapContainer>
     </div>
   );
 }

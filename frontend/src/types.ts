@@ -31,6 +31,38 @@ export interface DeliveryAddress {
   lng: number;
 }
 
+export interface FeaturedItem {
+  item_id: string;
+  name: string;
+  price: number;
+  is_veg: boolean;
+  category: string;
+  tags?: string[];
+  image_key?: string | null;
+  image_url?: string | null;
+}
+
+export interface SearchDishResult {
+  restaurant_id: string;
+  restaurant_name: string;
+  avg_prep_mins?: number;
+  item_id: string;
+  name: string;
+  price: number;
+  is_veg: boolean;
+  category: string;
+  tags?: string[];
+  is_available: boolean;
+  image_key?: string | null;
+  image_url?: string | null;
+}
+
+export interface SearchResponse {
+  query: string;
+  restaurants: Restaurant[];
+  dishes: SearchDishResult[];
+}
+
 export interface Restaurant {
   restaurant_id: string;
   owner_id?: string;
@@ -38,7 +70,19 @@ export interface Restaurant {
   cuisine: string;
   is_open: "OPEN" | "CLOSED";
   rating?: number;
+  rating_count?: number;
   avg_prep_mins?: number;
+  min_price?: number;
+  is_pure_veg?: boolean;
+  item_count?: number;
+  featured_items?: FeaturedItem[];
+  delivery_radius_km?: number;
+  packing_fee?: number;
+  free_delivery_within_km?: number;
+  free_item_threshold?: number | null;
+  free_item_name?: string | null;
+  opens_at?: string | null;
+  closes_at?: string | null;
   location?: GeoLocation;
   cover_image_key?: string | null;
   cover_image_url?: string | null;
@@ -54,6 +98,7 @@ export interface MenuItem {
   category: string;
   is_veg: boolean;
   is_available: boolean;
+  tags?: string[];
   image_key?: string | null;
   image_url?: string | null;
 }
@@ -102,11 +147,16 @@ export interface Order {
   payment_method?: "COD";
   items?: OrderItem[];
   subtotal?: number;
+  packing_fee?: number;
   delivery_fee?: number;
   total_amount?: number;
+  free_item?: string;
   delivery_address?: DeliveryAddress;
   eta_minutes?: number;
   rider_location?: RiderLocation;
+  review_rating?: number;
+  review_comment?: string;
+  reviewed_at?: string;
   created_at: string;
   updated_at?: string;
 }

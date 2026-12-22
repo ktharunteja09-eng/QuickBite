@@ -2,11 +2,11 @@
 """Idempotent DynamoDB table & GSI provisioning script.
 
 Schemas match docs/DYNAMODB_SCHEMA.md strictly. Table names are derived from
-RESOURCE_PREFIX (default: "foodapp") with optional per-table env overrides.
+RESOURCE_PREFIX (default: "quickbite") with optional per-table env overrides.
 
 Usage:
     python infra/create_tables.py
-    python infra/create_tables.py --endpoint-url http://localhost:8000 --prefix foodapp
+    python infra/create_tables.py --endpoint-url http://localhost:8000 --prefix quickbite
 """
 
 from __future__ import annotations
@@ -108,6 +108,7 @@ def build_table_definitions(prefix: str) -> list[dict[str, Any]]:
                             "cuisine",
                             "is_open",
                             "rating",
+                            "rating_count",
                             "cover_image_key",
                         ],
                     },
@@ -126,6 +127,18 @@ def build_table_definitions(prefix: str) -> list[dict[str, Any]]:
                             "avg_prep_mins",
                             "location",
                             "cover_image_key",
+                            "rating_count",
+                            "delivery_radius_km",
+                            "packing_fee",
+                            "free_delivery_within_km",
+                            "free_item_threshold",
+                            "free_item_name",
+                            "opens_at",
+                            "closes_at",
+                            "min_price",
+                            "is_pure_veg",
+                            "item_count",
+                            "featured_items",
                         ],
                     },
                 },
@@ -264,8 +277,8 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Create DynamoDB tables and GSIs.")
     parser.add_argument(
         "--prefix",
-        default=os.getenv("RESOURCE_PREFIX", "foodapp"),
-        help="Resource prefix for table names (default: env RESOURCE_PREFIX or 'foodapp').",
+        default=os.getenv("RESOURCE_PREFIX", "quickbite"),
+        help="Resource prefix for table names (default: env RESOURCE_PREFIX or 'quickbite').",
     )
     parser.add_argument(
         "--region",

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { LogIn, UtensilsCrossed } from "lucide-react";
 import { ApiError } from "../../api/client";
+import { AuthPhotoPanel } from "../../components/AuthPhotoPanel";
 import { APP_NAME } from "../../config";
 import { useAuth } from "../../context/AuthContext";
 import type { UserRole } from "../../types";
@@ -47,80 +48,82 @@ export function LoginPage() {
   };
 
   return (
-    <div className="mx-auto flex min-h-[75vh] max-w-md items-center px-4 py-12">
-      <div className="w-full rounded-2xl border border-stone-200 bg-white p-8 shadow-lift">
-        <div className="mb-6 flex flex-col items-center text-center">
-          <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-600 text-white shadow-sm">
-            <UtensilsCrossed className="h-6 w-6" />
-          </span>
-          <h1 className="text-2xl font-bold tracking-tight text-ink">Welcome to {APP_NAME}</h1>
-          <p className="mt-1 text-sm text-stone-500">Sign in to continue to your account</p>
-        </div>
+    <div className="mx-auto flex min-h-[75vh] max-w-4xl items-center px-4 py-10">
+      <div className="grid w-full grid-cols-1 overflow-hidden rounded-xl border border-subtle bg-surface shadow-float md:grid-cols-12">
+        <AuthPhotoPanel
+          headline="Fresh food from local kitchens, tracked live to your door."
+          alt={`${APP_NAME} local dining`}
+        />
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label htmlFor="login-email" className="mb-1 block text-xs font-semibold text-stone-700">
-              Email
-            </label>
-            <input
-              id="login-email"
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
-              className="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
-            />
+        {/* Form column */}
+        <div className="p-8 md:col-span-7">
+          <div className="mb-6 flex flex-col items-start">
+            <span className="mb-3 flex h-11 w-11 items-center justify-center rounded-lg bg-brand-600 text-white shadow-card md:hidden">
+              <UtensilsCrossed className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <h1 className="text-2xl font-extrabold tracking-tight text-ink">
+              Welcome to {APP_NAME}
+            </h1>
+            <p className="mt-1 text-sm text-muted">Sign in to continue to your account</p>
           </div>
 
-          <div>
-            <label
-              htmlFor="login-password"
-              className="mb-1 block text-xs font-semibold text-stone-700"
-            >
-              Password
-            </label>
-            <input
-              id="login-password"
-              type="password"
-              required
-              autoComplete="current-password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
-              className="w-full rounded-xl border border-stone-200 px-3.5 py-2.5 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
-            />
-          </div>
-
-          {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700">
-              {error}
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label htmlFor="login-email" className="mb-1 block text-xs font-semibold text-ink">
+                Email
+              </label>
+              <input
+                id="login-email"
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="w-full rounded-md border border-subtle bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus:border-brand-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-50"
+              />
             </div>
-          )}
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand-600 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700 disabled:opacity-60"
-          >
-            <LogIn className="h-4 w-4" />
-            {submitting ? "Signing in..." : "Sign in"}
-          </button>
-        </form>
+            <div>
+              <label htmlFor="login-password" className="mb-1 block text-xs font-semibold text-ink">
+                Password
+              </label>
+              <input
+                id="login-password"
+                type="password"
+                required
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                className="w-full rounded-md border border-subtle bg-canvas px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus:border-brand-600 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-brand-50"
+              />
+            </div>
 
-        <p className="mt-6 text-center text-sm text-stone-600">
-          New here?{" "}
-          <Link to="/register" className="font-semibold text-brand-700 hover:underline">
-            Create an account
-          </Link>
-        </p>
+            {error && (
+              <div
+                role="alert"
+                className="rounded-md border border-nonveg/30 bg-hero px-3.5 py-2.5 text-xs font-semibold text-nonveg"
+              >
+                {error}
+              </div>
+            )}
 
-        <div className="mt-5 rounded-xl bg-canvas p-3 text-[11px] text-stone-500">
-          <p className="font-semibold text-stone-700">Seeded local demo emails:</p>
-          <p className="mt-0.5">
-            <code>customer@demo.local</code> · <code>owner@demo.local</code> ·{" "}
-            <code>rider@demo.local</code>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-pill bg-brand-600 py-2.5 text-sm font-bold text-white shadow-card transition hover:bg-brand-700 disabled:opacity-60"
+            >
+              <LogIn className="h-4 w-4" aria-hidden="true" />
+              {submitting ? "Signing in..." : "Sign in"}
+            </button>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-muted">
+            New here?{" "}
+            <Link to="/register" className="font-semibold text-brand-600 hover:underline">
+              Create an account
+            </Link>
           </p>
         </div>
       </div>

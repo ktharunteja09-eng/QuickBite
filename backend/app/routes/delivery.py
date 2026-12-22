@@ -1,6 +1,6 @@
-"""Delivery rider GPS endpoint matching docs/API_CONTRACTS.md (`/api/v1/delivery/*`).
+"""Delivery rider endpoints matching docs/API_CONTRACTS.md (`/api/v1/delivery/*`).
 
-Zero Boto3 imports — delegates to location_service.
+Zero Boto3 imports — delegates strictly to order_service and location_service.
 """
 
 from __future__ import annotations
@@ -10,10 +10,70 @@ from pydantic import ValidationError
 
 from app.exceptions import ValidationAppError
 from app.middleware.auth import require_auth, require_roles
+from app.routes._helpers import parse_limit
 from app.schemas.realtime import RiderLocationUpdateRequest
-from app.services import location_service
+from app.services import location_service, order_service
 
 delivery_bp = Blueprint("delivery", __name__, url_prefix="/api/v1/delivery")
+
+
+@delivery_bp.route("/available", methods=["GET"])
+@require_auth
+@require_roles("RIDER", "ADMIN")
+def list_available_deliveries():
+    limit = parse_limit()
+    cursor = request.args.get("cursor") or None
+    result = order_service.list_available_orders(limit=limit, cursor=cursor)
+    return jsonify(result), 200
+
+
+@delivery_bp.route("/my", methods=["GET"])
+@require_auth
+@require_roles("RIDER", "ADMIN")
+def list_my_deliveries():
+    limit = parse_limit()
+    cursor = request.args.get("cursor") or None
+    result = order_service.list_rider_orders(g.current_user_id, limit=limit, cursor=cursor)
+    return jsonify(result), 200
+
+
+@delivery_bp.route("/<order_id>/claim", methods=["POST"])
+@require_auth
+@require_roles("RIDER", "ADMIN")
+def claim_delivery(order_id: str):
+    result = order_service.transition_order_status(
+        order_id=order_id,
+        next_status="RIDER_ASSIGNED",
+        actor_id=g.current_user_id,
+        actor_role=g.current_user_role,
+    )
+    return jsonify(result), 200
+
+
+@delivery_bp.route("/<order_id>/pickup", methods=["POST"])
+@require_auth
+@require_roles("RIDER", "ADMIN")
+def pickup_delivery(order_id: str):
+    result = order_service.transition_order_status(
+        order_id=order_id,
+        next_status="PICKED_UP",
+        actor_id=g.current_user_id,
+        actor_role=g.current_user_role,
+    )
+    return jsonify(result), 200
+
+
+@delivery_bp.route("/<order_id>/complete", methods=["POST"])
+@require_auth
+@require_roles("RIDER", "ADMIN")
+def complete_delivery(order_id: str):
+    result = order_service.transition_order_status(
+        order_id=order_id,
+        next_status="DELIVERED",
+        actor_id=g.current_user_id,
+        actor_role=g.current_user_role,
+    )
+    return jsonify(result), 200
 
 
 @delivery_bp.route("/<order_id>/location", methods=["POST"])

@@ -1,0 +1,300 @@
+{
+  "schema_version": 1,
+  "currency": "INR",
+  "dev_only": true,
+  "_dev_placeholders": "lat/lng, avg_prep_mins, delivery_radius_km, packing_fee, free_delivery_within_km, same-day hours, and null image_key values are dev placeholders pending owner confirmation.",
+  "restaurant": {
+    "name": "Annapurna Tiffins",
+    "cuisine": [
+      "South Indian",
+      "North Indian",
+      "Chinese"
+    ],
+    "address": "Renigunta & Mangalam Road, Renigunta, Tirupati-517520, Andhra Pradesh",
+    "lat": 13.6352,
+    "lng": 79.5085,
+    "avg_prep_mins": 20,
+    "opens_at": "07:30",
+    "closes_at": "22:30",
+    "delivery_radius_km": 5,
+    "packing_fee": 10,
+    "free_delivery_within_km": 0,
+    "free_item_threshold": null,
+    "free_item_name": null,
+    "payment_methods": [
+      "COD"
+    ]
+  },
+  "categories": [
+    "Tiffins & Dosas",
+    "Veg Curries",
+    "Rice & Khichdi",
+    "Veg Starters"
+  ],
+  "menu": [
+    {
+      "item_id": "itm_f6647982",
+      "name": "1 Masala Dosa",
+      "category": "Tiffins & Dosas",
+      "price": 100,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_69ebebeb",
+      "name": "Balaji Special Dosa",
+      "category": "Tiffins & Dosas",
+      "price": 150,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_6affec46",
+      "name": "Onion Rava Dosa",
+      "category": "Tiffins & Dosas",
+      "price": 120,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_ec224218",
+      "name": "Ghee Masala Dosa",
+      "category": "Tiffins & Dosas",
+      "price": 135,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_f7d44eac",
+      "name": "Karam Dosa",
+      "category": "Tiffins & Dosas",
+      "price": 85,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_3dc9cfe3",
+      "name": "Podi Dosa",
+      "category": "Tiffins & Dosas",
+      "price": 85,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_f1797c20",
+      "name": "Mushroom Masala Dosa",
+      "category": "Tiffins & Dosas",
+      "price": 145,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_d26c29dd",
+      "name": "2 Idli",
+      "category": "Tiffins & Dosas",
+      "price": 60,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_4dd81567",
+      "name": "Upma (500 ml)",
+      "category": "Tiffins & Dosas",
+      "price": 75,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_e7f7ad16",
+      "name": "2 Poori",
+      "category": "Tiffins & Dosas",
+      "price": 85,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_20d8b3e6",
+      "name": "2 Curd Vada (750 ml)",
+      "category": "Tiffins & Dosas",
+      "price": 85,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_f16b3f75",
+      "name": "Pongal (500 ml)",
+      "category": "Tiffins & Dosas",
+      "price": 90,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_1153ea65",
+      "name": "Dal Fry (500 ml)",
+      "category": "Veg Curries",
+      "price": 160,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_6ddc3f6b",
+      "name": "Aloo Jeera (500 ml)",
+      "category": "Veg Curries",
+      "price": 190,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_47c19f54",
+      "name": "Mushroom Kadai (500 ml)",
+      "category": "Veg Curries",
+      "price": 230,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_81febaa7",
+      "name": "Aloo Matar (500 ml)",
+      "category": "Veg Curries",
+      "price": 190,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_fa0e2a0f",
+      "name": "Paneer Bhurji (500 ml)",
+      "category": "Veg Curries",
+      "price": 290,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_51390ffd",
+      "name": "Dal Khichdi (750 ml)",
+      "category": "Rice & Khichdi",
+      "price": 175,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_e3803773",
+      "name": "Palak Khichdi (750 ml)",
+      "category": "Rice & Khichdi",
+      "price": 190,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_07d4c6bf",
+      "name": "Veg Pulao (750 ml)",
+      "category": "Rice & Khichdi",
+      "price": 190,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_4a7f1926",
+      "name": "Masala Rice (750 ml)",
+      "category": "Rice & Khichdi",
+      "price": 160,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_c0929305",
+      "name": "Chilli Mushroom (500 ml)",
+      "category": "Veg Starters",
+      "price": 260,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_23a3a5d2",
+      "name": "Chilli Gobi (500 ml)",
+      "category": "Veg Starters",
+      "price": 190,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_b27255dd",
+      "name": "Paneer 65 (500 ml)",
+      "category": "Veg Starters",
+      "price": 240,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    }
+  ]
+}

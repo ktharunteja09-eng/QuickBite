@@ -121,3 +121,27 @@ class UpdateOrderStatusRequest(BaseModel):
         if normalized not in ORDER_STATUSES:
             raise ValueError("Unsupported order status.")
         return normalized
+
+
+class ReviewOrderRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    rating: int
+    comment: str | None = None
+
+    @field_validator("rating")
+    @classmethod
+    def validate_rating(cls, value: int) -> int:
+        if isinstance(value, bool) or value < 1 or value > 5:
+            raise ValueError("rating must be an integer between 1 and 5.")
+        return value
+
+    @field_validator("comment")
+    @classmethod
+    def validate_comment(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if len(cleaned) > 500:
+            raise ValueError("comment must be at most 500 characters long.")
+        return cleaned or None

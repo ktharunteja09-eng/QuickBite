@@ -1,0 +1,299 @@
+{
+  "schema_version": 1,
+  "currency": "INR",
+  "dev_only": true,
+  "_dev_placeholders": "lat/lng, avg_prep_mins, delivery_radius_km, packing_fee, free_delivery_within_km, same-day hours, and null image_key values are dev placeholders pending owner confirmation.",
+  "restaurant": {
+    "name": "Pizza Cafe",
+    "cuisine": [
+      "Pizza",
+      "Cafe",
+      "Beverages"
+    ],
+    "address": "Tata Nagar, Tirupati-517501, Andhra Pradesh",
+    "lat": 13.6288,
+    "lng": 79.4192,
+    "avg_prep_mins": 25,
+    "opens_at": "11:00",
+    "closes_at": "23:30",
+    "delivery_radius_km": 5,
+    "packing_fee": 10,
+    "free_delivery_within_km": 0,
+    "free_item_threshold": null,
+    "free_item_name": null,
+    "payment_methods": [
+      "COD"
+    ]
+  },
+  "categories": [
+    "Veg Pizza",
+    "Non-Veg Pizza",
+    "Milkshakes"
+  ],
+  "menu": [
+    {
+      "item_id": "itm_91ce7106",
+      "name": "Pizza Margarita",
+      "category": "Veg Pizza",
+      "price": 269,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_bc4eadea",
+      "name": "Vegetable Pizza",
+      "category": "Veg Pizza",
+      "price": 269,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_a7c1e34c",
+      "name": "Classic Vegetable Pizza",
+      "category": "Veg Pizza",
+      "price": 269,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_f8291a4a",
+      "name": "Cheese Corn Pizza",
+      "category": "Veg Pizza",
+      "price": 279,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_7804265c",
+      "name": "BBQ Paneer Pizza",
+      "category": "Veg Pizza",
+      "price": 279,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_57b40dcc",
+      "name": "Mushroom Pizza",
+      "category": "Veg Pizza",
+      "price": 289,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_e4f1387d",
+      "name": "BBQ Delight Pizza",
+      "category": "Veg Pizza",
+      "price": 289,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_92c0888d",
+      "name": "Schezwan Pizza",
+      "category": "Veg Pizza",
+      "price": 289,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_704de560",
+      "name": "Golden Corn Delight Pizza",
+      "category": "Veg Pizza",
+      "price": 289,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_262176ee",
+      "name": "Pepper Paneer Delight Pizza",
+      "category": "Veg Pizza",
+      "price": 289,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_aae7b202",
+      "name": "Chilly Mushroom Pizza",
+      "category": "Veg Pizza",
+      "price": 289,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_3510dc02",
+      "name": "Paneer Tikka Pizza",
+      "category": "Veg Pizza",
+      "price": 299,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_a4b3ecce",
+      "name": "Peri Peri Paneer Pizza",
+      "category": "Veg Pizza",
+      "price": 299,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_a2ecfce1",
+      "name": "Peri Peri Mushroom Pizza",
+      "category": "Veg Pizza",
+      "price": 299,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_82ee8271",
+      "name": "Chicken Pizza",
+      "category": "Non-Veg Pizza",
+      "price": 299,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_fee06853",
+      "name": "Chicken Tikka Pizza",
+      "category": "Non-Veg Pizza",
+      "price": 329,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_d795f6b3",
+      "name": "Chilly Chicken Pizza",
+      "category": "Non-Veg Pizza",
+      "price": 329,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_0e5910c3",
+      "name": "Corn Chicken Pizza",
+      "category": "Non-Veg Pizza",
+      "price": 329,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_37141b26",
+      "name": "Peri Peri Mushroom Chicken Pizza",
+      "category": "Non-Veg Pizza",
+      "price": 329,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_6564c193",
+      "name": "Pepper Chicken Tikka Pizza",
+      "category": "Non-Veg Pizza",
+      "price": 329,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_c8b9b67c",
+      "name": "Oreo Premium Milkshake",
+      "category": "Milkshakes",
+      "price": 289,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_cffb4e89",
+      "name": "Butterscotch Milkshake",
+      "category": "Milkshakes",
+      "price": 299,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_fb1a0e8a",
+      "name": "Pista Premium Milkshake",
+      "category": "Milkshakes",
+      "price": 309,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_d50b37a4",
+      "name": "Mix Fruit Berry Milkshake",
+      "category": "Milkshakes",
+      "price": 329,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    }
+  ]
+}

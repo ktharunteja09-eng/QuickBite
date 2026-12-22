@@ -1,0 +1,1283 @@
+{
+  "schema_version": 1,
+  "currency": "INR",
+  "dev_only": true,
+  "_dev_placeholders": "Dev placeholders pending owner confirmation: lat/lng (13.6159, 79.3756 approximate Perur village), avg_prep_mins (30), delivery_radius_km (5), packing_fee (10), free_delivery_within_km (0), opens_at/closes_at (listings conflict between 11:30-01:30, 09:00-23:00, and 11:30-14:00), PIN code (listings conflict between 517505, 517502, and 517102), null image_key values, the 7 unavailable multi-variant items, price-bleed checks (Classic Chilli Chicken 325, Nellore Chepala Pulusu 255, Hot & Sour Soup 135), missing veg mains/breads, and all is_veg flags / tags (including 'Bestseller').",
+  "restaurant": {
+    "name": "Maa Aathidyam",
+    "cuisine": [
+      "Andhra",
+      "Biryani",
+      "Tandoori",
+      "Seafood",
+      "Chinese"
+    ],
+    "address": "SY.NO 70, 2A2, Chittoor Bypass Road, Near Vakula Matha Temple, Peruru, Tirupati-517505, Andhra Pradesh",
+    "lat": 13.6159,
+    "lng": 79.3756,
+    "avg_prep_mins": 30,
+    "opens_at": "11:30",
+    "closes_at": "23:00",
+    "delivery_radius_km": 5,
+    "packing_fee": 10,
+    "free_delivery_within_km": 0,
+    "free_item_threshold": null,
+    "free_item_name": null,
+    "payment_methods": [
+      "COD"
+    ]
+  },
+  "categories": [
+    "Maa Aathidyam Special",
+    "Biryani",
+    "Meals & Pulusu",
+    "Chicken Starters",
+    "Mutton & Seafood Starters",
+    "Egg Starters",
+    "Tandoori & Kebabs",
+    "Non-Veg Main Course",
+    "Indian Breads",
+    "Fried Rice & Noodles",
+    "Soups",
+    "Desserts & Beverages"
+  ],
+  "menu": [
+    {
+      "item_id": "itm_df2a5e7a",
+      "name": "Classic Chilli Chicken",
+      "category": "Maa Aathidyam Special",
+      "price": 325,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [
+        "Maa Special"
+      ],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_d30222eb",
+      "name": "Haryali Chicken Tikka",
+      "category": "Maa Aathidyam Special",
+      "price": 295,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [
+        "Maa Special"
+      ],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_9bc3d8bf",
+      "name": "Mutton Chukka",
+      "category": "Maa Aathidyam Special",
+      "price": 395,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [
+        "Chef's Special"
+      ],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_47d63c93",
+      "name": "Kali Mirchi Kabab",
+      "category": "Maa Aathidyam Special",
+      "price": 295,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_cbbad7b8",
+      "name": "Chicken Kurkure (Dry)",
+      "category": "Maa Aathidyam Special",
+      "price": 265,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_fba3fe8b",
+      "name": "Egg Roast Biryani",
+      "category": "Biryani",
+      "price": 225,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_f9a82e92",
+      "name": "Chicken Dum Biryani",
+      "category": "Biryani",
+      "price": 255,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [
+        "Bestseller"
+      ],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_89bdf185",
+      "name": "Chicken Fry Piece Biryani",
+      "category": "Biryani",
+      "price": 285,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_6b2384cb",
+      "name": "Avakaya Chicken Biryani",
+      "category": "Biryani",
+      "price": 305,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [
+        "Andhra Special"
+      ],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_ed614afe",
+      "name": "Gongura Chicken Biryani",
+      "category": "Biryani",
+      "price": 315,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [
+        "Andhra Special"
+      ],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_62ce42b6",
+      "name": "Mughlai Chicken Biryani",
+      "category": "Biryani",
+      "price": 305,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_93c1d710",
+      "name": "Chicken Ghee Roast Biryani",
+      "category": "Biryani",
+      "price": 305,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_47c2caac",
+      "name": "Chicken Boneless Biryani",
+      "category": "Biryani",
+      "price": 315,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_972c86c1",
+      "name": "Chicken Lollipop Biryani",
+      "category": "Biryani",
+      "price": 315,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_cc139015",
+      "name": "Chicken Tandoori Biryani",
+      "category": "Biryani",
+      "price": 325,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_ed10d757",
+      "name": "Hyderabadi Mutton Biryani",
+      "category": "Biryani",
+      "price": 345,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [
+        "Chef's Special"
+      ],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_5f36f5b3",
+      "name": "Mutton Ghee Roast Biryani",
+      "category": "Biryani",
+      "price": 365,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_50db457f",
+      "name": "Gongura Mutton Biryani",
+      "category": "Biryani",
+      "price": 355,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_d8514a43",
+      "name": "Fish Ghee Roast Biryani",
+      "category": "Biryani",
+      "price": 315,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_d946358b",
+      "name": "Prawns Biryani",
+      "category": "Biryani",
+      "price": 325,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_e8e3bf0e",
+      "name": "Nellore Chepala Pulusu",
+      "category": "Meals & Pulusu",
+      "price": 255,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [
+        "Coastal Special"
+      ],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_69db0c5b",
+      "name": "Natu Kodi Pulusu",
+      "category": "Meals & Pulusu",
+      "price": 295,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [
+        "Chef's Special"
+      ],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_06113f7c",
+      "name": "Kodi Guddu Pulusu",
+      "category": "Meals & Pulusu",
+      "price": 165,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_a3d0c2c3",
+      "name": "Mutton Pulusu",
+      "category": "Meals & Pulusu",
+      "price": 345,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_2f448184",
+      "name": "Dragon Chicken",
+      "category": "Chicken Starters",
+      "price": 285,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_6990feec",
+      "name": "Chicken Majestic",
+      "category": "Chicken Starters",
+      "price": 275,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_e40caf9f",
+      "name": "Crispy Chicken",
+      "category": "Chicken Starters",
+      "price": 275,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_eaa2bbb1",
+      "name": "Chicken Manchuria",
+      "category": "Chicken Starters",
+      "price": 265,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_7770be40",
+      "name": "Chicken 65 (Bone / Boneless)",
+      "category": "Chicken Starters",
+      "price": 245,
+      "is_veg": false,
+      "is_available": false,
+      "tags": [
+        "Bestseller"
+      ],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_13122807",
+      "name": "Schezwan Chicken",
+      "category": "Chicken Starters",
+      "price": 275,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_63eef26f",
+      "name": "Chicken Lollipop",
+      "category": "Chicken Starters",
+      "price": 295,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_9c8cdf31",
+      "name": "Chicken Drumstick",
+      "category": "Chicken Starters",
+      "price": 275,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_9fd1db48",
+      "name": "Lemon Chicken",
+      "category": "Chicken Starters",
+      "price": 275,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_e067864d",
+      "name": "Chicken Ghee Roast (Bone / Boneless)",
+      "category": "Chicken Starters",
+      "price": 265,
+      "is_veg": false,
+      "is_available": false,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_330e0752",
+      "name": "Pachi Mirchi Kodi Vepudu",
+      "category": "Chicken Starters",
+      "price": 275,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [
+        "Andhra Special"
+      ],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_fdfc445c",
+      "name": "Salt & Pepper Chicken",
+      "category": "Chicken Starters",
+      "price": 275,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_20d7c237",
+      "name": "Chilli Chicken",
+      "category": "Chicken Starters",
+      "price": 275,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_6fa651ce",
+      "name": "Kaju Chicken",
+      "category": "Chicken Starters",
+      "price": 295,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_a9e2a39b",
+      "name": "Gongura Mutton",
+      "category": "Mutton & Seafood Starters",
+      "price": 375,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [
+        "Andhra Special"
+      ],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_859354c9",
+      "name": "Mutton Pepper",
+      "category": "Mutton & Seafood Starters",
+      "price": 365,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_d524a55b",
+      "name": "Mutton Fry",
+      "category": "Mutton & Seafood Starters",
+      "price": 355,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_a5639484",
+      "name": "Mutton Ghee Roast",
+      "category": "Mutton & Seafood Starters",
+      "price": 375,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_b7fa8228",
+      "name": "Apollo Fish",
+      "category": "Mutton & Seafood Starters",
+      "price": 285,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_6e62b725",
+      "name": "Chilli Garlic Fish",
+      "category": "Mutton & Seafood Starters",
+      "price": 295,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_f8b8de15",
+      "name": "Fish Ghee Roast",
+      "category": "Mutton & Seafood Starters",
+      "price": 295,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_e41d80f7",
+      "name": "Chilli Prawns",
+      "category": "Mutton & Seafood Starters",
+      "price": 315,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_53071b72",
+      "name": "Royyala Vepudu",
+      "category": "Mutton & Seafood Starters",
+      "price": 315,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [
+        "Coastal Special"
+      ],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_871c23fe",
+      "name": "Loose Prawns",
+      "category": "Mutton & Seafood Starters",
+      "price": 315,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_bcca622c",
+      "name": "Prawns 65",
+      "category": "Mutton & Seafood Starters",
+      "price": 315,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_81a390b4",
+      "name": "Boiled Egg",
+      "category": "Egg Starters",
+      "price": 65,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_cd48e688",
+      "name": "Egg Omelet",
+      "category": "Egg Starters",
+      "price": 85,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_7e4e35d2",
+      "name": "Egg Bhurji",
+      "category": "Egg Starters",
+      "price": 115,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_a9196e8e",
+      "name": "Egg Chilli",
+      "category": "Egg Starters",
+      "price": 165,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_d19f3826",
+      "name": "Egg Manchurian",
+      "category": "Egg Starters",
+      "price": 165,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_b6287e96",
+      "name": "Kalmi Kabab",
+      "category": "Tandoori & Kebabs",
+      "price": 295,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_7ab0e435",
+      "name": "Chicken Tikka",
+      "category": "Tandoori & Kebabs",
+      "price": 295,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [
+        "Bestseller"
+      ],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_45cb2c5e",
+      "name": "Tangidi Kabab",
+      "category": "Tandoori & Kebabs",
+      "price": 295,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_6232b293",
+      "name": "Chicken Malai Tikka",
+      "category": "Tandoori & Kebabs",
+      "price": 295,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_12ef323d",
+      "name": "Chicken Banjara",
+      "category": "Tandoori & Kebabs",
+      "price": 295,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_ef66cc84",
+      "name": "Angara Chicken",
+      "category": "Tandoori & Kebabs",
+      "price": 295,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_0867a02d",
+      "name": "Chicken Tandoori (Half / Full)",
+      "category": "Tandoori & Kebabs",
+      "price": 325,
+      "is_veg": false,
+      "is_available": false,
+      "tags": [
+        "Chef's Special"
+      ],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_d0f44d7b",
+      "name": "Fish Tikka",
+      "category": "Tandoori & Kebabs",
+      "price": 325,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_2a77d9f7",
+      "name": "Prawn Tikka",
+      "category": "Tandoori & Kebabs",
+      "price": 385,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_782527eb",
+      "name": "Guntur Chicken Curry",
+      "category": "Non-Veg Main Course",
+      "price": 275,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [
+        "Andhra Special"
+      ],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_bdc6c51d",
+      "name": "Butter Chicken",
+      "category": "Non-Veg Main Course",
+      "price": 285,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [
+        "Bestseller"
+      ],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_1c079b19",
+      "name": "Kaju Chicken Curry",
+      "category": "Non-Veg Main Course",
+      "price": 305,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_595a7d57",
+      "name": "Mughalai Chicken Curry",
+      "category": "Non-Veg Main Course",
+      "price": 285,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_c06f9b1b",
+      "name": "Kadai Chicken Curry",
+      "category": "Non-Veg Main Course",
+      "price": 265,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_216b7a18",
+      "name": "Gongura Chicken Curry",
+      "category": "Non-Veg Main Course",
+      "price": 375,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [
+        "Andhra Special"
+      ],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_93f4649b",
+      "name": "Chicken Tikka Masala",
+      "category": "Non-Veg Main Course",
+      "price": 305,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_3d6259d9",
+      "name": "Chicken Raan Masala",
+      "category": "Non-Veg Main Course",
+      "price": 315,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_d7541303",
+      "name": "Andhra Mutton Curry",
+      "category": "Non-Veg Main Course",
+      "price": 365,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_119ad1e7",
+      "name": "Gongura Mutton Curry",
+      "category": "Non-Veg Main Course",
+      "price": 365,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_4ef206db",
+      "name": "Mutton Keema Curry",
+      "category": "Non-Veg Main Course",
+      "price": 375,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_e5eca641",
+      "name": "Mutton Keema Cashew Curry",
+      "category": "Non-Veg Main Course",
+      "price": 395,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_b39b30bf",
+      "name": "Mughalai Mutton Curry",
+      "category": "Non-Veg Main Course",
+      "price": 385,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_67b149eb",
+      "name": "Fish Tikka Masala",
+      "category": "Non-Veg Main Course",
+      "price": 315,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_0aa4c9af",
+      "name": "Kadai Prawns",
+      "category": "Non-Veg Main Course",
+      "price": 345,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_0af65dbf",
+      "name": "Prawns Masala",
+      "category": "Non-Veg Main Course",
+      "price": 335,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_0f77088e",
+      "name": "Chicken Keema Paratha",
+      "category": "Indian Breads",
+      "price": 115,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_44996364",
+      "name": "Egg Fried Rice",
+      "category": "Fried Rice & Noodles",
+      "price": 185,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_7c2b8a1e",
+      "name": "Chicken Fried Rice",
+      "category": "Fried Rice & Noodles",
+      "price": 205,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_785f435c",
+      "name": "Chicken Garlic Fried Rice",
+      "category": "Fried Rice & Noodles",
+      "price": 215,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_9122ce13",
+      "name": "Chicken Schezwan Fried Rice",
+      "category": "Fried Rice & Noodles",
+      "price": 225,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_6e94ca90",
+      "name": "Chicken 555 Fried Rice",
+      "category": "Fried Rice & Noodles",
+      "price": 235,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_1f5fa1ec",
+      "name": "Prawns Fried Rice",
+      "category": "Fried Rice & Noodles",
+      "price": 245,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_45517596",
+      "name": "Egg Noodles",
+      "category": "Fried Rice & Noodles",
+      "price": 185,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_92e29163",
+      "name": "Chicken Noodles",
+      "category": "Fried Rice & Noodles",
+      "price": 205,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_759d5114",
+      "name": "Chicken Singapore Noodles",
+      "category": "Fried Rice & Noodles",
+      "price": 215,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_a7ead92b",
+      "name": "Chicken Schezwan Noodles",
+      "category": "Fried Rice & Noodles",
+      "price": 215,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_0cd2a8a5",
+      "name": "Chicken Hakka Noodles",
+      "category": "Fried Rice & Noodles",
+      "price": 195,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_0391b942",
+      "name": "Hot & Sour Soup (Veg / Chicken)",
+      "category": "Soups",
+      "price": 135,
+      "is_veg": false,
+      "is_available": false,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_dcf9f26d",
+      "name": "Sweet Corn Soup (Veg / Chicken)",
+      "category": "Soups",
+      "price": 135,
+      "is_veg": false,
+      "is_available": false,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_dd186951",
+      "name": "Manchow Soup (Veg / Chicken)",
+      "category": "Soups",
+      "price": 135,
+      "is_veg": false,
+      "is_available": false,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_e5494d01",
+      "name": "Chicken Clear Soup",
+      "category": "Soups",
+      "price": 145,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_11782657",
+      "name": "Ginger Garlic Soup (Veg / Chicken)",
+      "category": "Soups",
+      "price": 135,
+      "is_veg": false,
+      "is_available": false,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_1c2e04e8",
+      "name": "Mutton Bone Soup",
+      "category": "Soups",
+      "price": 165,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_2e26e2ae",
+      "name": "Tea",
+      "category": "Desserts & Beverages",
+      "price": 20,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_f642d090",
+      "name": "Coffee",
+      "category": "Desserts & Beverages",
+      "price": 25,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_92dbfdea",
+      "name": "Milk",
+      "category": "Desserts & Beverages",
+      "price": 25,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_2ce86f8b",
+      "name": "Masala Tea",
+      "category": "Desserts & Beverages",
+      "price": 30,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_900b9354",
+      "name": "Green / Lemon Tea",
+      "category": "Desserts & Beverages",
+      "price": 30,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_5371450e",
+      "name": "Boost / Horlicks",
+      "category": "Desserts & Beverages",
+      "price": 35,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_6962f38c",
+      "name": "Badam Milk",
+      "category": "Desserts & Beverages",
+      "price": 35,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_1143e506",
+      "name": "Gulab Jamun",
+      "category": "Desserts & Beverages",
+      "price": 85,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_4292d626",
+      "name": "Shahi Tukda",
+      "category": "Desserts & Beverages",
+      "price": 75,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_f92f05f6",
+      "name": "Rasmalai",
+      "category": "Desserts & Beverages",
+      "price": 95,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_b13252c6",
+      "name": "Gajar Ka Halwa",
+      "category": "Desserts & Beverages",
+      "price": 85,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_53fec1f9",
+      "name": "Gulab Jamun with Ice Cream",
+      "category": "Desserts & Beverages",
+      "price": 95,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [
+        "Bestseller"
+      ],
+      "description": "",
+      "image_key": null
+    }
+  ]
+}

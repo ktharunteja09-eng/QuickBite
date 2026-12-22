@@ -12,7 +12,7 @@
 
 ## 2. Table Definitions
 
-> **Physical Table Naming Convention:** All table names are lowercase and derived from `RESOURCE_PREFIX` (default: `foodapp`):
+> **Physical Table Naming Convention:** All table names are lowercase and derived from `RESOURCE_PREFIX` (default: `quickbite`):
 > - `Users` → `{RESOURCE_PREFIX}-users`
 > - `Restaurants` → `{RESOURCE_PREFIX}-restaurants`
 > - `Orders` → `{RESOURCE_PREFIX}-orders`
@@ -44,11 +44,21 @@ Uses a single-table `PK/SK` pattern so updating or deleting a single dish is an 
 - **GSI 1 (`owner-index`):**
   - **PK:** `owner_id` (`S`)
   - **SK:** `restaurant_id` (`S`)
-  - **Projection:** `INCLUDE` (`name`, `cuisine`, `is_open`, `rating`, `cover_image_key`) — only populated on `META` items (sparse GSI).
+  - **Projection:** `INCLUDE` (`name`, `cuisine`, `is_open`, `rating`, `rating_count`, `cover_image_key`) — only populated on `META` items (sparse GSI).
 - **GSI 2 (`status-rating-index`):**
   - **PK:** `is_open` (`S` — `"OPEN"` or `"CLOSED"`, only on `META` items)
-  - **SK:** `rating` (`N` — `Decimal("4.7")`)
-  - **Projection:** `INCLUDE` (`name`, `cuisine`, `avg_prep_mins`, `location`, `cover_image_key`) — excludes menu items to keep list payloads tiny.
+  - **SK:** `rating` (`N` — default `0`)
+  - **Projection:** `INCLUDE` (`name`, `cuisine`, `avg_prep_mins`, `location`, `cover_image_key`, `rating_count`, `delivery_radius_km`, `packing_fee`, `free_delivery_within_km`, `free_item_threshold`, `free_item_name`, `opens_at`, `closes_at`) — excludes menu items to keep list payloads tiny.
+
+**`META` Item Fields:**
+- `delivery_radius_km` (`N`, default `10`) — maximum Haversine delivery distance; orders outside are rejected with `422`.
+- `packing_fee` (`N`, default `0`) — flat per-order packing fee added server-side.
+- `free_delivery_within_km` (`N`, default `0`) — when `> 0` and Haversine distance `<= free_delivery_within_km`, `delivery_fee` is `0`.
+- `free_item_threshold` (`N`, optional) — when set (`> 0`) and `subtotal >= free_item_threshold`, `free_item_name` is attached to the order.
+- `free_item_name` (`S`, optional) — complimentary item label granted when threshold is met.
+- `opens_at`, `closes_at` (`S`, optional `"HH:MM"` 24-hour local hours).
+- `rating` (`N`, default `0`), `rating_count` (`N`, default `0`), `rating_sum` (`N`, default `0`, internal atomic accumulator used to compute running average `rating`).
+- Derived menu summary fields maintained automatically on menu writes (zero scans): `min_price` (`N`, lowest available item price), `is_pure_veg` (`BOOL`, `true` when at least one available item exists and all available items are vegetarian), `item_count` (`N`, total menu items), `featured_items` (`L`, up to 3 available items prioritized by `tags` with `{item_id, name, price, is_veg, category, tags, image_key}`).
 
 **Example `META` Item:**
 ```json
@@ -59,8 +69,17 @@ Uses a single-table `PK/SK` pattern so updating or deleting a single dish is an 
   "name": "Spice Route Biryani",
   "cuisine": "Hyderabadi, North Indian",
   "is_open": "OPEN",
-  "rating": 4.7,
+  "rating": 0,
+  "rating_count": 0,
+  "rating_sum": 0,
   "avg_prep_mins": 20,
+  "delivery_radius_km": 10,
+  "packing_fee": 15,
+  "free_delivery_within_km": 2,
+  "free_item_threshold": 500,
+  "free_item_name": "Gulab Jamun (2 pcs)",
+  "opens_at": "10:00",
+  "closes_at": "23:00",
   "location": { "address": "45 Jubilee Plaza", "lat": 13.6355, "lng": 79.4250 },
   "cover_image_key": "menu/rst_101/cover.jpg",
   "created_at": "2026-12-20T09:00:00Z"
@@ -79,6 +98,7 @@ Uses a single-table `PK/SK` pattern so updating or deleting a single dish is an 
   "category": "Main Course",
   "is_veg": false,
   "is_available": true,
+  "tags": [],
   "image_key": "menu/rst_101/itm_01.jpg"
 }
 ```
@@ -125,15 +145,17 @@ Central transaction table with lean GSI projections and composite status sort ke
     { "item_id": "itm_01", "name": "Hyderabadi Chicken Dum Biryani", "quantity": 2, "unit_price": 280 }
   ],
   "subtotal": 560,
+  "packing_fee": 15,
   "delivery_fee": 40,
-  "total_amount": 600,
+  "total_amount": 615,
+  "free_item": "Gulab Jamun (2 pcs)",
   "delivery_address": { "street": "12 MG Road, Sector 4", "lat": 13.6288, "lng": 79.4192 },
   "eta_minutes": 28,
   "created_at": "2026-12-20T12:30:00Z",
   "updated_at": "2026-12-20T12:42:00Z"
 }
 ```
-*(Notice `rider_id` and `rider_name` are **omitted** until claimed.)*
+*(Notice `rider_id`, `rider_name`, `free_item`, `review_rating`, `review_comment`, and `reviewed_at` are **omitted** until applicable.)*
 
 ---
 
@@ -176,3 +198,46 @@ orders_table.update_item(
     },
 )
 ```
+
+### Order Review (Once Per Delivered Order) & Atomic Restaurant Rating Update
+```python
+# 1. Conditionally mark the order reviewed (409 if already reviewed or not DELIVERED)
+orders_table.update_item(
+    Key={"order_id": order_id},
+    UpdateExpression=(
+        "SET review_rating = :stars, review_comment = :comment, "
+        "reviewed_at = :now, updated_at = :now"
+    ),
+    ConditionExpression=(
+        "#st = :delivered AND customer_id = :cid AND attribute_not_exists(reviewed_at)"
+    ),
+    ExpressionAttributeNames={"#st": "status"},
+    ExpressionAttributeValues={
+        ":delivered": "DELIVERED",
+        ":cid": current_user_id,
+        ":stars": Decimal(str(stars)),
+        ":comment": comment,
+        ":now": utc_now_iso(),
+    },
+)
+
+# 2. Atomically increment rating_sum and rating_count on Restaurants META, then store running avg
+updated = restaurants_table.update_item(
+    Key={"restaurant_id": restaurant_id, "entity_key": "META"},
+    UpdateExpression="ADD rating_sum :stars, rating_count :one",
+    ExpressionAttributeValues={":stars": Decimal(str(stars)), ":one": Decimal("1")},
+    ReturnValues="ALL_NEW",
+)
+new_avg = (updated["Attributes"]["rating_sum"] / updated["Attributes"]["rating_count"]).quantize(
+    Decimal("0.1")
+)
+restaurants_table.update_item(
+    Key={"restaurant_id": restaurant_id, "entity_key": "META"},
+    UpdateExpression="SET rating = :avg",
+    ExpressionAttributeValues={":avg": new_avg},
+)
+```
+
+### Dev-Only Seeding vs. Owner HTTP Import
+- `infra/seed_db.py` is **strictly dev/local-only** and refuses to run unless `APP_ENV` is explicitly `development` or `testing`. Production deployments never execute seed scripts.
+- Real restaurants and menu imagery are onboarded via `infra/import_restaurant.py`, which authenticates as a `RESTAURANT` owner over HTTP, creates the restaurant & menu items via the REST API, uploads local images via S3 presigned POST, and attaches the resulting `menu/<restaurant_id>/...` keys.

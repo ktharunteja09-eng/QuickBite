@@ -2,7 +2,7 @@
 
 Brand neutrality:
 - Display branding comes from APP_NAME (never hardcoded in logic/templates).
-- AWS resource names derive from lowercase RESOURCE_PREFIX (default: "foodapp")
+- AWS resource names derive from lowercase RESOURCE_PREFIX (default: "quickbite")
   with optional explicit overrides per resource.
 - Runtime mode uses APP_ENV (development | production | testing).
 - Zero hardcoded AWS credentials anywhere; Boto3 uses its default credential
@@ -29,9 +29,9 @@ def _parse_csv_env(name: str, default: str) -> list[str]:
 
 
 def _build_config_values() -> dict[str, object]:
-    prefix = (os.getenv("RESOURCE_PREFIX") or "foodapp").strip().lower()
+    prefix = (os.getenv("RESOURCE_PREFIX") or "quickbite").strip().lower()
     return {
-        "APP_NAME": (os.getenv("APP_NAME") or "FoodApp").strip(),
+        "APP_NAME": (os.getenv("APP_NAME") or "QuickBite").strip(),
         "RESOURCE_PREFIX": prefix,
         "USERS_TABLE": os.getenv("DYNAMODB_USERS_TABLE") or f"{prefix}-users",
         "RESTAURANTS_TABLE": os.getenv("DYNAMODB_RESTAURANTS_TABLE") or f"{prefix}-restaurants",

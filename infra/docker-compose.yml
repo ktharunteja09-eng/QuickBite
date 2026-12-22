@@ -6,7 +6,7 @@
 #   From inside infra/:
 #     Offline local dev:  docker compose --env-file ../.env -f docker-compose.yml --profile local up -d --build
 
-name: ${RESOURCE_PREFIX:-foodapp}
+name: ${RESOURCE_PREFIX:-quickbite}
 
 x-logging: &default-logging
   driver: json-file

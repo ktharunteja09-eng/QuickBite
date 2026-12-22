@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "currency": "INR",
+  "dev_only": true,
+  "_dev_placeholders": "lat/lng, avg_prep_mins, delivery_radius_km, packing_fee, free_delivery_within_km, same-day hours, and null image_key values are dev placeholders pending owner confirmation.",
+  "restaurant": {
+    "name": "Barkaas Indo Arabic Restaurant",
+    "cuisine": [
+      "Arabian",
+      "Seafood",
+      "North Indian",
+      "Desserts"
+    ],
+    "address": "D.No: 13-7-936/6/1, Opp DSN One Mall, Korlagunta, TUDA Office Rd, Tirupati-517501, Andhra Pradesh",
+    "lat": 13.6318,
+    "lng": 79.431,
+    "avg_prep_mins": 35,
+    "opens_at": "12:00",
+    "closes_at": "23:00",
+    "delivery_radius_km": 6,
+    "packing_fee": 15,
+    "free_delivery_within_km": 0,
+    "free_item_threshold": null,
+    "free_item_name": null,
+    "payment_methods": [
+      "COD"
+    ]
+  },
+  "categories": [
+    "Charcoal Grilled",
+    "Shawarma",
+    "Veg Starters",
+    "Sundaes & Desserts"
+  ],
+  "menu": [
+    {
+      "item_id": "itm_016c3b82",
+      "name": "Al BBQ",
+      "category": "Charcoal Grilled",
+      "price": 459,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_2534ac84",
+      "name": "Al Fahm",
+      "category": "Charcoal Grilled",
+      "price": 459,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_60b850a6",
+      "name": "Chicken Steak",
+      "category": "Charcoal Grilled",
+      "price": 529,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_3d099819",
+      "name": "Lebanese Grill",
+      "category": "Charcoal Grilled",
+      "price": 529,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_946f9dcb",
+      "name": "Turkish Grill",
+      "category": "Charcoal Grilled",
+      "price": 529,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_d2babb35",
+      "name": "Shish Tawook",
+      "category": "Charcoal Grilled",
+      "price": 529,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_14a0384c",
+      "name": "Persian Chicken Tikka",
+      "category": "Charcoal Grilled",
+      "price": 589,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_940d33af",
+      "name": "Drums Of Heaven",
+      "category": "Charcoal Grilled",
+      "price": 589,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_4170fd9b",
+      "name": "Lamb Chops",
+      "category": "Charcoal Grilled",
+      "price": 659,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_8fadeac0",
+      "name": "Grilled Fish (Boneless)",
+      "category": "Charcoal Grilled",
+      "price": 659,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_5dff638e",
+      "name": "BBQ Mutton Grill",
+      "category": "Charcoal Grilled",
+      "price": 719,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_2071e516",
+      "name": "Irani Chicken Whole",
+      "category": "Charcoal Grilled",
+      "price": 1119,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_11ca7b87",
+      "name": "BBQ Mix Platter",
+      "category": "Charcoal Grilled",
+      "price": 4599,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_bc3d6f30",
+      "name": "Original Chicken Shawarma",
+      "category": "Shawarma",
+      "price": 329,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_4eef66dc",
+      "name": "Special Chicken Shawarma",
+      "category": "Shawarma",
+      "price": 349,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_716ea8d5",
+      "name": "Paneer Black Bean",
+      "category": "Veg Starters",
+      "price": 529,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_70506e51",
+      "name": "Paneer Shashlik",
+      "category": "Veg Starters",
+      "price": 529,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_aa79ee54",
+      "name": "Hot Chocolate Fudge",
+      "category": "Sundaes & Desserts",
+      "price": 259,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_917d1446",
+      "name": "Red Romance",
+      "category": "Sundaes & Desserts",
+      "price": 259,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_cc9e839d",
+      "name": "Lychee Sundae",
+      "category": "Sundaes & Desserts",
+      "price": 259,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_623fc222",
+      "name": "Lava Cake Sundae",
+      "category": "Sundaes & Desserts",
+      "price": 259,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_08aca434",
+      "name": "Oreo Mocha",
+      "category": "Sundaes & Desserts",
+      "price": 259,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_7804b2a5",
+      "name": "Death By Chocolate",
+      "category": "Sundaes & Desserts",
+      "price": 329,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_5ec684c6",
+      "name": "Chocolate Superior",
+      "category": "Sundaes & Desserts",
+      "price": 329,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_ff4ac39f",
+      "name": "Apricot Delight",
+      "category": "Sundaes & Desserts",
+      "price": 389,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    }
+  ]
+}

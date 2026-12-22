@@ -1,0 +1,277 @@
+{
+  "schema_version": 1,
+  "currency": "INR",
+  "dev_only": true,
+  "_dev_placeholders": "lat/lng, avg_prep_mins, delivery_radius_km, packing_fee, free_delivery_within_km, same-day hours, and null image_key values are dev placeholders pending owner confirmation.",
+  "restaurant": {
+    "name": "AR Kitchen",
+    "cuisine": [
+      "North Indian",
+      "Chinese",
+      "Combos"
+    ],
+    "address": "Renigunta & Mangalam Road, Renigunta, Tirupati-517520, Andhra Pradesh",
+    "lat": 13.6368,
+    "lng": 79.5015,
+    "avg_prep_mins": 25,
+    "opens_at": "11:00",
+    "closes_at": "22:30",
+    "delivery_radius_km": 5,
+    "packing_fee": 10,
+    "free_delivery_within_km": 0,
+    "free_item_threshold": null,
+    "free_item_name": null,
+    "payment_methods": [
+      "COD"
+    ]
+  },
+  "categories": [
+    "Rice & Noodles",
+    "Meal Combos",
+    "Starters & Tandoor"
+  ],
+  "menu": [
+    {
+      "item_id": "itm_13287c65",
+      "name": "Veg Biryani",
+      "category": "Rice & Noodles",
+      "price": 140,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_5c4b0027",
+      "name": "Gobi Fried Rice",
+      "category": "Rice & Noodles",
+      "price": 150,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_bb36e8db",
+      "name": "Veg Pulao",
+      "category": "Rice & Noodles",
+      "price": 130,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_15bc4c84",
+      "name": "Ghee Rice",
+      "category": "Rice & Noodles",
+      "price": 150,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_b0bf1d11",
+      "name": "Veg Noodles",
+      "category": "Rice & Noodles",
+      "price": 120,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_fe0e42b1",
+      "name": "Masala Rice",
+      "category": "Rice & Noodles",
+      "price": 130,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_1bc5ab9c",
+      "name": "Jeera Rice",
+      "category": "Rice & Noodles",
+      "price": 130,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_1112593a",
+      "name": "Veg Biryani + Butter Milk Combo",
+      "category": "Meal Combos",
+      "price": 169,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_e2ec3794",
+      "name": "Paneer Masala + Tandoori Roti (2 Pcs)",
+      "category": "Meal Combos",
+      "price": 200,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_3eedca08",
+      "name": "Paneer Butter Masala & Parota Combo",
+      "category": "Meal Combos",
+      "price": 184,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_390775ff",
+      "name": "Paneer Butter Masala & Chapathi Combo",
+      "category": "Meal Combos",
+      "price": 184,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_ca89f0b5",
+      "name": "Dal Tadka & Chapathi Combo",
+      "category": "Meal Combos",
+      "price": 156,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_c5ca43ab",
+      "name": "Dal Tadka & Parota Combo",
+      "category": "Meal Combos",
+      "price": 156,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_2ec0acfc",
+      "name": "Dal Fry & Chapathi Combo",
+      "category": "Meal Combos",
+      "price": 129,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_ea43d234",
+      "name": "Dal Fry & Parota Combo",
+      "category": "Meal Combos",
+      "price": 129,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_a645be08",
+      "name": "Dal Fry & Chilli Parota Combo",
+      "category": "Meal Combos",
+      "price": 203,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_bb81d624",
+      "name": "Baigan Masala & Chapathi Combo",
+      "category": "Meal Combos",
+      "price": 147,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_0f796edc",
+      "name": "Baigan Masala & Parota Combo",
+      "category": "Meal Combos",
+      "price": 147,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_7c3b08c7",
+      "name": "Baigan Masala & Chilli Parota Combo",
+      "category": "Meal Combos",
+      "price": 221,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_76d8e06a",
+      "name": "Mushroom Chilli",
+      "category": "Starters & Tandoor",
+      "price": 180,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_9461b5e0",
+      "name": "Bullet Manchurian",
+      "category": "Starters & Tandoor",
+      "price": 200,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_cb0ccffd",
+      "name": "Mushroom Kabab",
+      "category": "Starters & Tandoor",
+      "price": 200,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    }
+  ]
+}

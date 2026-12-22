@@ -10,7 +10,7 @@ Uses Boto3 default credential resolution (zero hardcoded AWS credentials).
 
 Usage:
     python infra/seed_db.py
-    python infra/seed_db.py --endpoint-url http://localhost:8000 --prefix foodapp
+    python infra/seed_db.py --endpoint-url http://localhost:8000 --prefix quickbite
 """
 
 from __future__ import annotations
@@ -132,7 +132,7 @@ def get_seed_restaurants(now_iso: str) -> list[dict[str, Any]]:
                     "lat": 13.6355,
                     "lng": 79.4250,
                 },
-                "cover_image_key": "menu/rst_101/cover.jpg",
+                "cover_image_key": "",
                 "created_at": now_iso,
             },
             "items": [
@@ -198,7 +198,7 @@ def get_seed_restaurants(now_iso: str) -> list[dict[str, Any]]:
                     "lat": 13.6292,
                     "lng": 79.4188,
                 },
-                "cover_image_key": "menu/rst_102/cover.jpg",
+                "cover_image_key": "",
                 "created_at": now_iso,
             },
             "items": [
@@ -255,7 +255,7 @@ def get_seed_restaurants(now_iso: str) -> list[dict[str, Any]]:
                     "lat": 13.6410,
                     "lng": 79.4312,
                 },
-                "cover_image_key": "menu/rst_103/cover.jpg",
+                "cover_image_key": "",
                 "created_at": now_iso,
             },
             "items": [
@@ -321,7 +321,7 @@ def get_seed_restaurants(now_iso: str) -> list[dict[str, Any]]:
                     "lat": 13.6245,
                     "lng": 79.4298,
                 },
-                "cover_image_key": "menu/rst_104/cover.jpg",
+                "cover_image_key": "",
                 "created_at": now_iso,
             },
             "items": [
@@ -378,7 +378,7 @@ def get_seed_restaurants(now_iso: str) -> list[dict[str, Any]]:
                     "lat": 13.6331,
                     "lng": 79.4135,
                 },
-                "cover_image_key": "menu/rst_105/cover.jpg",
+                "cover_image_key": "",
                 "created_at": now_iso,
             },
             "items": [
@@ -493,7 +493,6 @@ def seed_restaurants(restaurants_table: Any, restaurants: list[dict[str, Any]]) 
                     "restaurant_id": restaurant_id,
                     "entity_key": f"ITEM#{item_id}",
                     **raw_item,
-                    "image_key": f"menu/{restaurant_id}/{item_id}.jpg",
                 }
             )
             try:
@@ -513,8 +512,8 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Seed DynamoDB with demo accounts and restaurants.")
     parser.add_argument(
         "--prefix",
-        default=os.getenv("RESOURCE_PREFIX", "foodapp"),
-        help="Resource prefix for table names (default: env RESOURCE_PREFIX or 'foodapp').",
+        default=os.getenv("RESOURCE_PREFIX", "quickbite"),
+        help="Resource prefix for table names (default: env RESOURCE_PREFIX or 'quickbite').",
     )
     parser.add_argument(
         "--region",

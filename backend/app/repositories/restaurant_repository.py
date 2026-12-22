@@ -11,6 +11,7 @@ from __future__ import annotations
 import base64
 import binascii
 import json
+from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 from boto3.dynamodb.conditions import Key
@@ -65,8 +66,43 @@ def _build_update_expression(updates: dict[str, Any]) -> tuple[str, dict[str, st
     return "SET " + ", ".join(clauses), names, values
 
 
+_HYDRATED_META_FIELDS = (
+    "avg_prep_mins",
+    "delivery_radius_km",
+    "packing_fee",
+    "free_delivery_within_km",
+    "free_item_threshold",
+    "free_item_name",
+    "opens_at",
+    "closes_at",
+    "location",
+    "min_price",
+    "is_pure_veg",
+    "item_count",
+    "featured_items",
+)
+
+
 class RestaurantRepository:
     """Data access methods for the Restaurants DynamoDB table."""
+
+    def _hydrate_sparse_meta(self, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        hydrated: list[dict[str, Any]] = []
+        for item in items:
+            if (
+                "item_count" not in item
+                or "featured_items" not in item
+                or "avg_prep_mins" not in item
+            ):
+                rid = item.get("restaurant_id")
+                if isinstance(rid, str) and rid:
+                    meta = self.get_restaurant_meta(rid)
+                    if meta:
+                        for key in _HYDRATED_META_FIELDS:
+                            if key in meta and key not in item:
+                                item[key] = meta[key]
+            hydrated.append(item)
+        return hydrated
 
     def list_by_status(
         self,
@@ -94,8 +130,9 @@ class RestaurantRepository:
             raise ServiceUnavailableError("Database temporarily unavailable.") from exc
 
         items = [from_decimal(item) for item in (response.get("Items") or [])]
+        hydrated = self._hydrate_sparse_meta(items)
         next_cursor = encode_cursor(response.get("LastEvaluatedKey"))
-        return items, next_cursor
+        return hydrated, next_cursor
 
     def list_by_owner(
         self,
@@ -122,8 +159,9 @@ class RestaurantRepository:
             raise ServiceUnavailableError("Database temporarily unavailable.") from exc
 
         items = [from_decimal(item) for item in (response.get("Items") or [])]
+        hydrated = self._hydrate_sparse_meta(items)
         next_cursor = encode_cursor(response.get("LastEvaluatedKey"))
-        return items, next_cursor
+        return hydrated, next_cursor
 
     def get_restaurant_meta(self, restaurant_id: str) -> dict[str, Any] | None:
         try:
@@ -212,6 +250,44 @@ class RestaurantRepository:
             raise ServiceUnavailableError("Database temporarily unavailable.") from exc
 
         return from_decimal(response["Attributes"])
+
+    def record_rating(self, restaurant_id: str, stars: int) -> dict[str, Any]:
+        """Atomically increment rating_sum & rating_count and persist running average."""
+        key = {"restaurant_id": restaurant_id, "entity_key": META_ENTITY_KEY}
+        table = get_restaurants_table()
+        try:
+            res = table.update_item(
+                Key=key,
+                UpdateExpression="ADD rating_sum :stars, rating_count :one",
+                ExpressionAttributeValues={
+                    ":stars": Decimal(str(stars)),
+                    ":one": Decimal("1"),
+                },
+                ConditionExpression=(
+                    "attribute_exists(restaurant_id) AND attribute_exists(entity_key)"
+                ),
+                ReturnValues="ALL_NEW",
+            )
+            attrs = res["Attributes"]
+            rating_sum = Decimal(str(attrs.get("rating_sum", stars)))
+            rating_count = Decimal(str(attrs.get("rating_count", 1)))
+            avg = (rating_sum / rating_count).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)
+
+            table.update_item(
+                Key=key,
+                UpdateExpression="SET rating = :avg",
+                ExpressionAttributeValues={":avg": avg},
+            )
+        except ClientError as exc:
+            if exc.response.get("Error", {}).get("Code") == "ConditionalCheckFailedException":
+                raise NotFoundError("Restaurant not found.") from exc
+            current_app.logger.error("Restaurants record_rating failed: %s", type(exc).__name__)
+            raise ServiceUnavailableError("Database temporarily unavailable.") from exc
+        except BotoCoreError as exc:
+            current_app.logger.error("Restaurants record_rating failed: %s", type(exc).__name__)
+            raise ServiceUnavailableError("Database temporarily unavailable.") from exc
+
+        return {"rating": from_decimal(avg), "rating_count": int(rating_count)}
 
     def create_menu_item(self, restaurant_id: str, item: dict[str, Any]) -> dict[str, Any]:
         item_id = str(item["item_id"])

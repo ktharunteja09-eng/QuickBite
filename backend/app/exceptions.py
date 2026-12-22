@@ -54,6 +54,11 @@ class ConflictError(AppError):
     code = "CONFLICT"
 
 
+class UnprocessableEntityError(AppError):
+    status_code = 422
+    code = "UNPROCESSABLE_ENTITY"
+
+
 class DuplicateEmailError(ConflictError):
     status_code = 409
     code = "CONFLICT"

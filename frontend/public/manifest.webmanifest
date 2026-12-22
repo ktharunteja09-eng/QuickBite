@@ -1,0 +1,9 @@
+{
+  "name": "QuickBite",
+  "short_name": "QuickBite",
+  "description": "Local food delivery with live order tracking.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F9F7F4",
+  "theme_color": "#D95F0E"
+}

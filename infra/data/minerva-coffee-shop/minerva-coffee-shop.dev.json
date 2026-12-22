@@ -1,0 +1,189 @@
+{
+  "schema_version": 1,
+  "currency": "INR",
+  "dev_only": true,
+  "_dev_placeholders": "lat/lng, avg_prep_mins, delivery_radius_km, packing_fee, free_delivery_within_km, null image_key values, and hours (website vs delivery listing conflict) are dev placeholders pending owner confirmation.",
+  "restaurant": {
+    "name": "Minerva Coffee Shop",
+    "cuisine": [
+      "South Indian",
+      "Chinese",
+      "Desserts"
+    ],
+    "address": "19-3-39, Renigunta Road, Tata Nagar, Tirupati-517501, Andhra Pradesh",
+    "lat": 13.6291,
+    "lng": 79.4288,
+    "avg_prep_mins": 25,
+    "opens_at": "07:00",
+    "closes_at": "22:45",
+    "delivery_radius_km": 6,
+    "packing_fee": 10,
+    "free_delivery_within_km": 0,
+    "free_item_threshold": null,
+    "free_item_name": null,
+    "payment_methods": [
+      "COD"
+    ]
+  },
+  "categories": [
+    "Tiffin Combos",
+    "Meals & Rice Combos",
+    "Desserts"
+  ],
+  "menu": [
+    {
+      "item_id": "itm_10842aec",
+      "name": "Jambo Tiffen Set Dosa with Idly",
+      "category": "Tiffin Combos",
+      "price": 265,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_0604757f",
+      "name": "Jambo Tiffen Set Dosa with Upma",
+      "category": "Tiffin Combos",
+      "price": 265,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_5ab2f3c6",
+      "name": "Jambo Tiffen Idly with Pongal",
+      "category": "Tiffin Combos",
+      "price": 265,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_01afb304",
+      "name": "Jambo Tiffen Poori with Wada",
+      "category": "Tiffin Combos",
+      "price": 265,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_d57b604c",
+      "name": "Morning Combo Idly with Wada",
+      "category": "Tiffin Combos",
+      "price": 200,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_e5ccc67c",
+      "name": "Morning Combo Upma with Wada",
+      "category": "Tiffin Combos",
+      "price": 200,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_62887c82",
+      "name": "Special Thali",
+      "category": "Meals & Rice Combos",
+      "price": 425,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_61a6d288",
+      "name": "Jeera Rice with Dal Fry",
+      "category": "Meals & Rice Combos",
+      "price": 325,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_71c34eb9",
+      "name": "Veg Biryani with Brinjal Curry",
+      "category": "Meals & Rice Combos",
+      "price": 280,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_be7f8740",
+      "name": "Veg Fried Rice Manchurian Sauce",
+      "category": "Meals & Rice Combos",
+      "price": 275,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_1b4f81cd",
+      "name": "Carrot Halwa",
+      "category": "Desserts",
+      "price": 145,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_c8429b1b",
+      "name": "Khubaani Ka Meetha",
+      "category": "Desserts",
+      "price": 175,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_a6873469",
+      "name": "Fruit Salad",
+      "category": "Desserts",
+      "price": 100,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_f9b55b58",
+      "name": "Gulab Jamun",
+      "category": "Desserts",
+      "price": 105,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    }
+  ]
+}

@@ -182,7 +182,7 @@ class FakeS3Client:
 
 
 class RestaurantTestConfig(TestingConfig):
-    S3_MEDIA_BUCKET = "foodapp-media-test"
+    S3_MEDIA_BUCKET = "quickbite-media-test"
     S3_MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 
 
@@ -222,7 +222,6 @@ def _seed_restaurants_from_script(table: FakeRestaurantsTable) -> None:
                     "restaurant_id": meta["restaurant_id"],
                     "entity_key": f"ITEM#{raw_item['item_id']}",
                     **raw_item,
-                    "image_key": f"menu/{meta['restaurant_id']}/{raw_item['item_id']}.jpg",
                 }
             )
             table.items[(item["restaurant_id"], item["entity_key"])] = item
@@ -262,7 +261,8 @@ def test_public_listing_pagination_and_seeded_detail(env) -> None:
     assert body1["next_cursor"] is not None
     # Sorted by rating descending (Coromandel 4.8, Spice Route 4.7)
     assert body1["items"][0]["rating"] >= body1["items"][1]["rating"]
-    assert body1["items"][0]["cover_image_url"].startswith("https://foodapp-media-test.s3.ap-south-2.amazonaws.com/menu/")
+    # Seeded restaurants intentionally omit placeholder/stock food photos.
+    assert body1["items"][0]["cover_image_url"] is None
 
     page2 = client.get(f"/api/v1/restaurants?limit=2&cursor={body1['next_cursor']}")
     assert page2.status_code == 200
@@ -280,7 +280,19 @@ def test_public_listing_pagination_and_seeded_detail(env) -> None:
     d_body = detail.get_json()
     assert d_body["restaurant"]["restaurant_id"] == "rst_101"
     assert len(d_body["menu"]) == 5
-    assert d_body["menu"][0]["image_url"].startswith("https://foodapp-media-test.s3.ap-south-2.amazonaws.com/menu/rst_101/")
+    assert d_body["menu"][0]["image_url"] is None
+
+    # Verify S3 presigned GET URL signing when a real owner-uploaded media key exists
+    table.items[("rst_101", "META")]["cover_image_key"] = "menu/rst_101/cover.webp"
+    first_sk = next(sk for (pk, sk) in table.items if pk == "rst_101" and sk.startswith("ITEM#"))
+    table.items[("rst_101", first_sk)]["image_key"] = "menu/rst_101/dish.webp"
+    signed_detail = client.get("/api/v1/restaurants/rst_101").get_json()
+    assert signed_detail["restaurant"]["cover_image_url"].startswith(
+        "https://quickbite-media-test.s3.ap-south-2.amazonaws.com/menu/rst_101/"
+    )
+    assert signed_detail["menu"][0]["image_url"].startswith(
+        "https://quickbite-media-test.s3.ap-south-2.amazonaws.com/menu/rst_101/"
+    )
     assert len(s3.get_calls) > 0
 
     assert client.get("/api/v1/restaurants/rst_does_not_exist").status_code == 404
@@ -524,3 +536,213 @@ def test_presigned_upload_url_constraints_and_missing_bucket(env) -> None:
     )
     assert missing.status_code == 503
     assert missing.get_json()["error"]["code"] == "SERVICE_UNAVAILABLE"
+
+
+def test_local_images_allowed_only_in_development(env) -> None:
+    app, client, _, _ = env
+    rst_id = client.post(
+        "/api/v1/restaurants",
+        json={
+            "name": "Dev Test Kitchen",
+            "cuisine": "Indian",
+            "avg_prep_mins": 20,
+            "location": {"address": "10 Dev St", "lat": 17.4, "lng": 78.5},
+        },
+        headers=_auth_header(app, "usr_o1", "RESTAURANT"),
+    ).get_json()["restaurant"]["restaurant_id"]
+
+    # Rejected outside development (APP_ENV=testing)
+    assert (
+        client.patch(
+            f"/api/v1/restaurants/{rst_id}",
+            json={"cover_image_key": "/images/cover.webp"},
+            headers=_auth_header(app, "usr_o1", "RESTAURANT"),
+        ).status_code
+        == 400
+    )
+
+    # Allowed strictly when APP_ENV=development and returned directly without S3 signing
+    app.config["APP_ENV"] = "development"
+    ok = client.patch(
+        f"/api/v1/restaurants/{rst_id}",
+        json={"cover_image_key": "/images/cover.webp"},
+        headers=_auth_header(app, "usr_o1", "RESTAURANT"),
+    )
+    assert ok.status_code == 200
+    assert ok.get_json()["restaurant"]["cover_image_url"] == "/images/cover.webp"
+
+
+def test_menu_item_deterministic_id_and_tags(env) -> None:
+    app, client, _, _ = env
+    headers = _auth_header(app, "usr_o1", "RESTAURANT")
+    rst_id = client.post(
+        "/api/v1/restaurants",
+        json={
+            "name": "Tag Test Kitchen",
+            "cuisine": "Biryani, Mandi",
+            "avg_prep_mins": 20,
+            "location": {"address": "10 Tag Rd", "lat": 13.63, "lng": 79.51},
+        },
+        headers=headers,
+    ).get_json()["restaurant"]["restaurant_id"]
+
+    created = client.post(
+        f"/api/v1/restaurants/{rst_id}/menu",
+        json={
+            "item_id": "itm_deadbeef",
+            "name": "Chicken Mandi",
+            "category": "Mandi",
+            "price": 650,
+            "is_veg": False,
+            "is_available": True,
+            "tags": ["Spicy", "spicy", "Chef Pick"],
+        },
+        headers=headers,
+    )
+    assert created.status_code == 201
+    item = created.get_json()["item"]
+    assert item["item_id"] == "itm_deadbeef"
+    assert item["tags"] == ["Spicy", "Chef Pick"]
+
+    # Duplicate deterministic item_id conflicts cleanly
+    dup = client.post(
+        f"/api/v1/restaurants/{rst_id}/menu",
+        json={
+            "item_id": "itm_deadbeef",
+            "name": "Chicken Mandi",
+            "category": "Mandi",
+            "price": 650,
+            "is_veg": False,
+        },
+        headers=headers,
+    )
+    assert dup.status_code == 409
+
+    # PATCH updates tags cleanly
+    patched = client.patch(
+        f"/api/v1/restaurants/{rst_id}/menu/itm_deadbeef",
+        json={"tags": ["Family"]},
+        headers=headers,
+    )
+    assert patched.status_code == 200
+    assert patched.get_json()["item"]["tags"] == ["Family"]
+
+
+def test_menu_summary_and_dish_search(env) -> None:
+    app, client, _, _ = env
+    headers = _auth_header(app, "usr_o1", "RESTAURANT")
+
+    veg_rst_id = client.post(
+        "/api/v1/restaurants",
+        json={
+            "name": "Green Tiffin Express",
+            "cuisine": "South Indian, Breakfast",
+            "avg_prep_mins": 18,
+            "location": {"address": "1 Main Rd", "lat": 13.63, "lng": 79.42},
+        },
+        headers=headers,
+    ).get_json()["restaurant"]["restaurant_id"]
+
+    # Add two veg dishes -> is_pure_veg=True, min_price=80, item_count=2
+    client.post(
+        f"/api/v1/restaurants/{veg_rst_id}/menu",
+        json={
+            "item_id": "itm_dosa1",
+            "name": "Masala Dosa",
+            "category": "Dosa",
+            "price": 120,
+            "is_veg": True,
+            "tags": ["Bestseller"],
+        },
+        headers=headers,
+    )
+    client.post(
+        f"/api/v1/restaurants/{veg_rst_id}/menu",
+        json={
+            "item_id": "itm_idly1",
+            "name": "Idly (2 Pcs)",
+            "category": "Tiffins",
+            "price": 80,
+            "is_veg": True,
+        },
+        headers=headers,
+    )
+
+    # GET /api/v1/restaurants surfaces derived summary fields
+    listed = client.get("/api/v1/restaurants?limit=10").get_json()["items"]
+    veg_rst = next(r for r in listed if r["restaurant_id"] == veg_rst_id)
+    assert veg_rst["item_count"] == 2
+    assert veg_rst["min_price"] == 80
+    assert veg_rst["is_pure_veg"] is True
+    assert veg_rst["featured_items"][0]["name"] == "Masala Dosa"
+
+    # Adding a non-veg dish flips is_pure_veg to False and updates item_count
+    client.post(
+        f"/api/v1/restaurants/{veg_rst_id}/menu",
+        json={
+            "item_id": "itm_chk1",
+            "name": "Chicken Biryani",
+            "category": "Biryani",
+            "price": 260,
+            "is_veg": False,
+        },
+        headers=headers,
+    )
+    after_add = client.get(f"/api/v1/restaurants/{veg_rst_id}").get_json()["restaurant"]
+    assert after_add["item_count"] == 3
+    assert after_add["is_pure_veg"] is False
+    assert after_add["min_price"] == 80
+
+    # Zero-scan dish search returns matching kitchens AND dishes
+    dosa_res = client.get("/api/v1/search?q=dosa")
+    assert dosa_res.status_code == 200
+    dosa_body = dosa_res.get_json()
+    assert len(dosa_body["dishes"]) == 1
+    assert dosa_body["dishes"][0]["name"] == "Masala Dosa"
+    assert dosa_body["dishes"][0]["restaurant_id"] == veg_rst_id
+    assert dosa_body["dishes"][0]["restaurant_name"] == "Green Tiffin Express"
+    assert dosa_body["dishes"][0]["avg_prep_mins"] == 18
+
+    biryani_res = client.get("/api/v1/search?q=biryani").get_json()
+    assert any(d["item_id"] == "itm_chk1" for d in biryani_res["dishes"])
+
+    # Empty query returns empty arrays cleanly; bad limit returns 400
+    assert client.get("/api/v1/search?q=").get_json() == {
+        "query": "",
+        "restaurants": [],
+        "dishes": [],
+    }
+    assert client.get("/api/v1/search?q=dosa&limit=0").status_code == 400
+
+    # Deleting the non-veg item restores is_pure_veg=True
+    assert (
+        client.delete(
+            f"/api/v1/restaurants/{veg_rst_id}/menu/itm_chk1",
+            headers=headers,
+        ).status_code
+        == 200
+    )
+    after_del = client.get(f"/api/v1/restaurants/{veg_rst_id}").get_json()["restaurant"]
+    assert after_del["item_count"] == 2
+    assert after_del["is_pure_veg"] is True
+
+    # Toggle one item unavailable and confirm GET /menu returns both available and sold-out dishes
+    assert (
+        client.patch(
+            f"/api/v1/restaurants/{veg_rst_id}/menu/itm_dosa1",
+            json={"is_available": False},
+            headers=headers,
+        ).status_code
+        == 200
+    )
+    menu_res = client.get(f"/api/v1/restaurants/{veg_rst_id}/menu")
+    assert menu_res.status_code == 200
+    menu_body = menu_res.get_json()
+    assert menu_body["restaurant_id"] == veg_rst_id
+    assert menu_body["total"] == 2
+    assert len(menu_body["items"]) == 2
+    assert any(i["item_id"] == "itm_dosa1" and i["is_available"] is False for i in menu_body["items"])
+
+    # Dev local upload route must stay disabled outside development
+    dev_up = client.post(f"/api/v1/restaurants/{veg_rst_id}/dev-upload")
+    assert dev_up.status_code == 403

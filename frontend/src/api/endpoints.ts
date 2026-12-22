@@ -10,6 +10,7 @@ import type {
   PresignedUploadResponse,
   Restaurant,
   RiderLocation,
+  SearchResponse,
   SelfRegisterRole,
   User,
 } from "../types";
@@ -73,6 +74,13 @@ export const restaurantApi = {
   detail(restaurantId: string) {
     return apiRequest<{ restaurant: Restaurant; menu: MenuItem[] }>(
       `/restaurants/${encodeURIComponent(restaurantId)}`,
+      { skipAuth: true },
+    );
+  },
+
+  menu(restaurantId: string) {
+    return apiRequest<{ restaurant_id: string; items: MenuItem[]; total: number }>(
+      `/restaurants/${encodeURIComponent(restaurantId)}/menu`,
       { skipAuth: true },
     );
   },
@@ -168,6 +176,13 @@ export const restaurantApi = {
         body: JSON.stringify(payload),
       },
     );
+  },
+};
+
+export const searchApi = {
+  query(q: string, limit = 20): Promise<SearchResponse> {
+    const params = new URLSearchParams({ q, limit: String(limit) });
+    return apiRequest<SearchResponse>(`/search?${params.toString()}`, { skipAuth: true });
   },
 };
 
@@ -284,6 +299,16 @@ export const orderApi = {
   complete(orderId: string) {
     return apiRequest<{ order: Order }>(`/orders/${encodeURIComponent(orderId)}/complete`, {
       method: "POST",
+    });
+  },
+
+  review(orderId: string, payload: { rating: number; comment?: string }) {
+    return apiRequest<{
+      order: Order;
+      restaurant_rating: { rating: number; rating_count: number };
+    }>(`/orders/${encodeURIComponent(orderId)}/review`, {
+      method: "POST",
+      body: JSON.stringify(payload),
     });
   },
 

@@ -42,6 +42,7 @@ class NotificationRepository:
             return False
 
         payload: dict[str, Any] = {
+            "channel": "email",
             "event_type": event_type,
             "order_id": order_id,
             "restaurant_id": restaurant_id,
@@ -53,14 +54,19 @@ class NotificationRepository:
         }
 
         message_attributes = {
+            "channel": {"DataType": "String", "StringValue": "email"},
             "event_type": {"DataType": "String", "StringValue": event_type},
             "status": {"DataType": "String", "StringValue": status},
             "restaurant_id": {"DataType": "String", "StringValue": restaurant_id},
         }
 
+        app_name = str(current_app.config.get("APP_NAME") or "QuickBite")
+        subject = f"[{app_name}] Order {order_id} — {status}"
+
         try:
             get_sns_client().publish(
                 TopicArn=topic_arn,
+                Subject=subject[:100],
                 Message=json.dumps(payload, separators=(",", ":")),
                 MessageAttributes=message_attributes,
             )

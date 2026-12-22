@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "currency": "INR",
+  "dev_only": true,
+  "_dev_placeholders": "lat/lng, avg_prep_mins, delivery_radius_km, packing_fee, free_delivery_within_km, same-day hours, and null image_key values are dev placeholders pending owner confirmation.",
+  "restaurant": {
+    "name": "Potlam Biryani",
+    "cuisine": [
+      "Biryani",
+      "Andhra",
+      "Tandoori"
+    ],
+    "address": "House No 6-1-70, Plot No D5, Opposite Yummy Bites, Beside Nandini Bakery, Near Anna Rao Circle, Varadaraja Nagar, KT Road, Tirupati-517507, Andhra Pradesh",
+    "lat": 13.6388,
+    "lng": 79.4235,
+    "avg_prep_mins": 30,
+    "opens_at": "11:30",
+    "closes_at": "23:00",
+    "delivery_radius_km": 6,
+    "packing_fee": 10,
+    "free_delivery_within_km": 0,
+    "free_item_threshold": null,
+    "free_item_name": null,
+    "payment_methods": [
+      "COD"
+    ]
+  },
+  "categories": [
+    "Starters",
+    "Biryani",
+    "Tandoori"
+  ],
+  "menu": [
+    {
+      "item_id": "itm_5781184b",
+      "name": "Chicken 65",
+      "category": "Starters",
+      "price": 320,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_6c2a0f60",
+      "name": "Chicken Lollipop",
+      "category": "Starters",
+      "price": 429,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_59a4d839",
+      "name": "Rayalaseema Kodi Vepudu",
+      "category": "Starters",
+      "price": 429,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_961b8e53",
+      "name": "Prawns Fry",
+      "category": "Starters",
+      "price": 459,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_d5e3715b",
+      "name": "Veg Biryani",
+      "category": "Biryani",
+      "price": 299,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_b03da597",
+      "name": "Paneer Biryani",
+      "category": "Biryani",
+      "price": 320,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_41f97ee6",
+      "name": "Egg Biryani",
+      "category": "Biryani",
+      "price": 299,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_f3fd655c",
+      "name": "Chicken Dum Biryani",
+      "category": "Biryani",
+      "price": 320,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_e9a646b4",
+      "name": "Boneless Potlam Spl Biryani",
+      "category": "Biryani",
+      "price": 369,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_14f28b19",
+      "name": "Potlam Sp Chicken Biryani",
+      "category": "Biryani",
+      "price": 399,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_cf04038e",
+      "name": "Gongura Kodi Pulao",
+      "category": "Biryani",
+      "price": 399,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_d099d77b",
+      "name": "Chicken 65 Biryani",
+      "category": "Biryani",
+      "price": 420,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_b1955869",
+      "name": "Prawns Biryani",
+      "category": "Biryani",
+      "price": 430,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_00dda3e5",
+      "name": "Tandoori Chicken Half (4 Pieces)",
+      "category": "Tandoori",
+      "price": 399,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_fcf87792",
+      "name": "Tandoori Chicken Full (8 Pieces)",
+      "category": "Tandoori",
+      "price": 749,
+      "is_veg": false,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    }
+  ]
+}

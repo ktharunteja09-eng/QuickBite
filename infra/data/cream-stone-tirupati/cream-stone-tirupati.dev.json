@@ -1,0 +1,254 @@
+{
+  "schema_version": 1,
+  "currency": "INR",
+  "dev_only": true,
+  "_dev_placeholders": "lat/lng, avg_prep_mins, delivery_radius_km, packing_fee, free_delivery_within_km, null image_key values, and decimal tub prices rounded to nearest integer INR are dev placeholders pending owner confirmation.",
+  "restaurant": {
+    "name": "Cream Stone Ice Cream",
+    "cuisine": [
+      "Ice Cream",
+      "Desserts"
+    ],
+    "address": "Tirumala Bypass Road, Tata Nagar, Tirupati-517501, Andhra Pradesh",
+    "lat": 13.6295,
+    "lng": 79.4205,
+    "avg_prep_mins": 20,
+    "opens_at": "11:00",
+    "closes_at": "23:00",
+    "delivery_radius_km": 6,
+    "packing_fee": 15,
+    "free_delivery_within_km": 0,
+    "free_item_threshold": null,
+    "free_item_name": null,
+    "payment_methods": [
+      "COD"
+    ]
+  },
+  "categories": [
+    "Ice Cream Creations",
+    "Hot Sundaes & Specials",
+    "Scoops & Tubs"
+  ],
+  "menu": [
+    {
+      "item_id": "itm_078c735e",
+      "name": "Regular Cassata",
+      "category": "Ice Cream Creations",
+      "price": 150,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_0ec839b3",
+      "name": "Fresh Fruits & Nuts",
+      "category": "Ice Cream Creations",
+      "price": 170,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_51198e9a",
+      "name": "Lichee Lake",
+      "category": "Ice Cream Creations",
+      "price": 170,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_8dfc2483",
+      "name": "Fruit Exotica",
+      "category": "Ice Cream Creations",
+      "price": 170,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_c8ed3512",
+      "name": "Chocoholics Ice Cream",
+      "category": "Ice Cream Creations",
+      "price": 170,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_211780f9",
+      "name": "Choco Hazel Ice Cream",
+      "category": "Ice Cream Creations",
+      "price": 170,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_04de37c6",
+      "name": "Coffee Craze Ice Cream",
+      "category": "Ice Cream Creations",
+      "price": 170,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_5eee67bf",
+      "name": "Crunchy Choco Ice Cream",
+      "category": "Ice Cream Creations",
+      "price": 170,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_badc903a",
+      "name": "Dry Fruit Delight Ice Cream",
+      "category": "Ice Cream Creations",
+      "price": 170,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_24fae224",
+      "name": "Nuts Overloaded Ice Cream",
+      "category": "Ice Cream Creations",
+      "price": 170,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_520055bd",
+      "name": "Arabian Nights Ice Cream",
+      "category": "Ice Cream Creations",
+      "price": 170,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_96f9f692",
+      "name": "Death By Chocolate Ice Cream",
+      "category": "Hot Sundaes & Specials",
+      "price": 275,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_4abb1f59",
+      "name": "Nutty Death By Chocolate",
+      "category": "Hot Sundaes & Specials",
+      "price": 290,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_5e7cb9df",
+      "name": "Nutella Fudge Cake",
+      "category": "Hot Sundaes & Specials",
+      "price": 199,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_7f3348d8",
+      "name": "Fossil Fuel",
+      "category": "Hot Sundaes & Specials",
+      "price": 245,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_dcacd56a",
+      "name": "Chocolava Regular",
+      "category": "Hot Sundaes & Specials",
+      "price": 255,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_e7e210c4",
+      "name": "Candy Land Small",
+      "category": "Hot Sundaes & Specials",
+      "price": 179,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_e668430a",
+      "name": "French Vanilla Scoop",
+      "category": "Scoops & Tubs",
+      "price": 85,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_6efd9a3f",
+      "name": "Swiss Choco Bites 600 Ml Tub",
+      "category": "Scoops & Tubs",
+      "price": 428,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    },
+    {
+      "item_id": "itm_0e4c4e19",
+      "name": "Alphonso Mango 600 Ml Tub",
+      "category": "Scoops & Tubs",
+      "price": 475,
+      "is_veg": true,
+      "is_available": true,
+      "tags": [],
+      "description": "",
+      "image_key": null
+    }
+  ]
+}
