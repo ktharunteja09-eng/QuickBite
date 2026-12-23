@@ -2,6 +2,9 @@
 
 Cloud-native food delivery platform (Flask, Socket.IO, Redis, React, AWS DynamoDB/S3/SNS/SSM/CloudWatch). Display branding is controlled via `APP_NAME` / `VITE_APP_NAME` (default: `QuickBite`) and AWS resource names via `RESOURCE_PREFIX` (default: `quickbite`).
 
+- **Project Report (PDF):** [QuickBite AWS Cloud Computing Project Report](docs/QuickBite_AWS_Project_Report.pdf)
+- **Live Demo Video:** [Watch End-to-End Walkthrough on Google Drive](https://drive.google.com/file/d/1PVZw1q-f52yVg9jKUWHEEqqmwUqm92gx/view?usp=sharing)
+
 ## One-Command Local Dev Setup (Windows PowerShell)
 
 > **Warning:** `infra/dev-setup.ps1` and `infra/dev-import-all.ps1` create **fake dev-only owner accounts** (`vaibhav.owner@example.com`, `maa.owner@example.com`, and `<slug>.owner@example.com`, password `DevOwner#2026`) and import `"dev_only": true` menu files. **Never run them or use those credentials in production.** Both scripts refuse to run when `APP_ENV=production`.
@@ -48,3 +51,5 @@ curl http://localhost/api/health
 > **Note:** Demo seed data (`infra/seed_db.py`) is **not** run in any default flow. Run `python infra/seed_db.py --endpoint-url http://127.0.0.1:8000` only if you explicitly want synthetic sample restaurants during testing (`APP_ENV=development` or `testing` required).
 >
 > `GET /api/health/ready` is internal-only; Caddy returns `404` for external requests to prevent unauthenticated DynamoDB load.
+## Project Documentation & Demo
+
